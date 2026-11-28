@@ -106,8 +106,10 @@
 			</div>
 			<p class="result">
 				plan={plan}, volume={volume}, name=<span data-testid="name-value">{name}</span>, fruit=<span
-					data-testid="fruit-value">{fruit?.value ?? ''}</span
-				>, checked={checked}, toggled={toggled}
+					data-testid="fruit-value"
+				>
+					{fruit?.value ?? ''}
+				</span>, checked={checked}, toggled={toggled}
 			</p>
 		</div>
 	</section>

@@ -18,7 +18,7 @@
 	import { onMount } from 'svelte';
 	import { fly } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';
-	import { THEMES, applyTheme, loadTheme, type Theme } from '$lib/theme';
+	import { THEMES, applyTheme, loadTheme, type Theme } from '#lib/theme.ts';
 
 	let { children } = $props();
 
@@ -60,8 +60,10 @@
 				type="button"
 				class="theme-chip"
 				class:active={theme === t}
-				onclick={() => setTheme(t)}>{t}</button
+				onclick={() => setTheme(t)}
 			>
+				{t}
+			</button>
 		{/each}
 	</div>
 

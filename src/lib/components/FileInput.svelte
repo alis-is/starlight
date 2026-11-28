@@ -123,8 +123,10 @@
 							onclick={(e) => {
 								e.stopPropagation();
 								removeFile(i);
-							}}>×</button
+							}}
 						>
+							×
+						</button>
 					</span>
 				{/each}
 			</div>

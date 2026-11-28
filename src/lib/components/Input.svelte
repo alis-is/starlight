@@ -92,8 +92,10 @@
 					for={id}
 					class="label"
 					class:label-shifted={isFocused || value.toString()}
-					class:invalid-text={isInvalid}>{label}</label
+					class:invalid-text={isInvalid}
 				>
+					{label}
+				</label>
 			</div>
 		{/if}
 		{#if type === 'number'}
@@ -133,8 +135,10 @@
 				class="hint"
 				class:hidden={disabled || (!invalidHint && !hint)}
 				class:invalid-text={isInvalid}
-				class:hint-visible={isFocused || isInvalid}>{invalidHint || hint}</span
+				class:hint-visible={isFocused || isInvalid}
 			>
+				{invalidHint || hint}
+			</span>
 		{/if}
 	</div>
 </div>

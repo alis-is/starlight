@@ -52,8 +52,10 @@
 		type="button"
 		disabled={page <= 1}
 		aria-label="Previous page"
-		onclick={() => go(page - 1)}>‹</button
+		onclick={() => go(page - 1)}
 	>
+		‹
+	</button>
 	{#each pages as p, i (i)}
 		{#if p === -1}
 			<span class="sl-page-ellipsis" aria-hidden="true">…</span>
@@ -63,8 +65,10 @@
 				class:active={p === page}
 				type="button"
 				aria-current={p === page ? 'page' : undefined}
-				onclick={() => go(p)}>{p}</button
+				onclick={() => go(p)}
 			>
+				{p}
+			</button>
 		{/if}
 	{/each}
 	<button
@@ -72,8 +76,10 @@
 		type="button"
 		disabled={page >= count}
 		aria-label="Next page"
-		onclick={() => go(page + 1)}>›</button
+		onclick={() => go(page + 1)}
 	>
+		›
+	</button>
 </nav>
 
 <style lang="sass">
