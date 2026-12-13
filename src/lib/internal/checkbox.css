@@ -1,0 +1,124 @@
+.sl-checkbox {
+	cursor: pointer;
+	display: inline-flex;
+	user-select: none;
+	align-items: center;
+	width: 100%;
+}
+@media (pointer: coarse) {
+	.sl-checkbox {
+		min-height: var(--sl-touch-target);
+		touch-action: manipulation;
+	}
+}
+.sl-checkbox.disabled {
+	cursor: not-allowed;
+	opacity: var(--sl-disabled-opacity, 0.55);
+}
+.sl-checkbox .checkmark-container {
+	position: relative;
+	flex: none;
+	background-color: var(--checkbox-background-color);
+	border-radius: var(--checkbox-border-radius, calc(var(--border-radius) / 2));
+	box-shadow: var(--checkbox-box-shadow, none);
+	border: var(--checkbox-border, none);
+	width: var(--checkbox-box-size);
+	height: var(--checkbox-box-size);
+	transition: transform var(--sl-duration, 150ms) var(--sl-ease, ease-out);
+}
+@media (prefers-reduced-motion: no-preference) {
+	.sl-checkbox:active:where(:not(.disabled)) .checkmark-container {
+		transform: scale(0.96);
+	}
+}
+.sl-checkbox .label {
+	margin-inline-start: var(--checkbox-label-padding-left);
+	overflow-wrap: anywhere;
+}
+.sl-checkbox .label.crossed-out {
+	text-decoration: line-through;
+}
+.sl-checkbox input {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	opacity: 0;
+	cursor: inherit;
+	margin: 0;
+}
+.sl-checkbox .checkmark {
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	pointer-events: none;
+	border: 1px solid var(--input-border-color);
+	transition:
+		background-color var(--sl-duration, 150ms) var(--sl-ease, ease-out),
+		border-color var(--sl-duration, 150ms) var(--sl-ease, ease-out);
+}
+.sl-checkbox:hover:where(:not(.disabled)) input:not(:checked, :indeterminate) ~ .checkmark {
+	border-color: var(--accent);
+}
+.sl-checkbox input:is(:checked, :indeterminate) + .checkmark {
+	border-color: transparent;
+	background-color: var(--checkbox-checked-background-color, var(--accent-strong));
+	box-shadow: var(--checkbox-checked-box-shadow);
+}
+.sl-checkbox input:focus-visible ~ .checkmark {
+	outline: 2px solid var(--checkbox-focus-shadow, var(--accent));
+	outline-offset: 2px;
+}
+.sl-checkbox .checkmark::before,
+.sl-checkbox .checkmark::after {
+	content: '';
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	opacity: 0;
+	transition: opacity var(--sl-duration, 150ms) var(--sl-ease, ease-out);
+}
+@media (prefers-reduced-motion: no-preference) {
+	.sl-checkbox .checkmark::before,
+	.sl-checkbox .checkmark::after {
+		transition-property: opacity, transform;
+		transition-duration:
+			var(--sl-duration, 150ms), calc(var(--sl-settle) * var(--sl-duration, 150ms));
+		transition-timing-function: var(--sl-ease), var(--sl-spring);
+	}
+	.sl-checkbox input:not(:checked) ~ .checkmark::after {
+		transform: translate(-50%, -60%) rotate(45deg) scale(0.5);
+	}
+	.sl-checkbox input:not(:indeterminate) ~ .checkmark::before {
+		transform: translate(-50%, -50%) scaleX(0.4);
+	}
+}
+.sl-checkbox .checkmark::before {
+	width: 55%;
+	height: max(2px, 12%);
+	border-radius: 999px;
+	background-color: var(--checkbox-checkmark-color, var(--accent-contrast));
+	transform: translate(-50%, -50%);
+}
+.sl-checkbox input:indeterminate ~ .checkmark::before,
+.sl-checkbox input:checked ~ .checkmark::after {
+	opacity: 1;
+}
+.sl-checkbox .checkmark::after {
+	box-sizing: border-box;
+	width: 34%;
+	height: 58%;
+	border: solid var(--checkbox-checkmark-color, var(--accent-contrast));
+	border-width: 0 max(2px, var(--checkbox-box-size) * 0.11)
+		max(2px, var(--checkbox-box-size) * 0.11) 0;
+	transform: translate(-50%, -60%) rotate(45deg);
+}
+
+@media (forced-colors: active) {
+	.sl-checkbox input {
+		opacity: 1;
+	}
+	.sl-checkbox .checkmark {
+		display: none;
+	}
+}

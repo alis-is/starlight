@@ -30,20 +30,27 @@
 .sl-card-block
 	display: flex
 	flex-direction: column
-	gap: var(--spacing-f2)
+	gap: var(--spacing)
+	overflow-wrap: anywhere
+	transition: border-color var(--sl-duration), box-shadow var(--sl-duration)
 
 	.sl-card-header
 		display: flex
 		align-items: center
 		justify-content: space-between
+		gap: var(--spacing-f2)
 
 	.sl-card-title
 		margin: 0
-		font-size: 1.1rem
+		font-size: 1.0625rem
+		font-weight: 600
+		letter-spacing: -.0125em
+		line-height: 1.35
 
 	.sl-card-footer
 		display: flex
 		align-items: center
+		flex-wrap: wrap
 		justify-content: flex-end
 		gap: var(--spacing-f2)
 		padding-top: var(--spacing-f2)

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -32 60 64">
+  <path id="star" d="M0-32C3-10 7-3 30 0C7 3 3 10 0 32C-3 10-7 3-30 0C-7-3-3-10 0-32Z"/>
+  <use href="#star" transform="rotate(45) scale(.7)" opacity=".45"/>
+</svg>

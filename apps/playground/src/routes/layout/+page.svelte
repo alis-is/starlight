@@ -1,32 +1,23 @@
 <script lang="ts">
-	import {
-		Button,
-		Card,
-		Tabs,
-		Expander,
-		Island,
-		Avatar,
-		Separator,
-		Breadcrumbs
-	} from '@alis-is/starlight';
-
+	import Showcase from '#lib/Showcase.svelte';
+	import SampleSections from '#lib/SampleSections.svelte';
+	import { Button, Card, Tabs, Expander, Island } from '@alis-is/starlight';
 	let tab = $state<string>('overview');
 </script>
 
 <div class="demo-page">
 	<h1>Layout</h1>
-
-	<section data-testid="section-containers">
-		<h2>Containers</h2>
+	<Showcase id="containers" title="Containers" names={['Card', 'Tabs', 'Expander', 'Island']}>
 		<Card title="A card">
 			<p style="margin: 0">Cards group related content with a header, body and footer.</p>
 			{#snippet footer()}
-				<Button label="Action" />
+				<Button label="Show details" onclick={() => (tab = 'details')} --button-width="auto" />
 			{/snippet}
 		</Card>
 
 		<div style="margin-top: var(--spacing)">
 			<Tabs
+				label="Card views"
 				tabs={[
 					{ label: 'Overview', value: 'overview' },
 					{ label: 'Details', value: 'details' },
@@ -48,36 +39,23 @@
 
 		<div class="row" style="margin-top: var(--spacing); gap: var(--spacing)">
 			<Island>
-				{#snippet island_icon()}⭐{/snippet}
-				<span>Collapsed island — click to expand.</span>
+				{#snippet icon()}✦{/snippet}
+				<span>Quick actions</span>
 			</Island>
 			<Island isOpen>
-				{#snippet island_icon()}⭐{/snippet}
-				<span>Expanded island content.</span>
+				{#snippet icon()}✦{/snippet}
+				<span>Expanded island</span>
 			</Island>
 		</div>
-	</section>
-
-	<section data-testid="section-navigation">
-		<h2>Navigation & display</h2>
-		<div class="stack">
-			<Breadcrumbs
-				items={[
-					{ label: 'Home', href: '#' },
-					{ label: 'Library', href: '#' },
-					{ label: 'Components' }
-				]}
-			/>
-
-			<Separator />
-
-			<div class="row" style="align-items: center; gap: var(--spacing)">
-				<Avatar name="Ada Lovelace" />
-				<Avatar name="Grace Hopper" />
-				<Avatar src="https://i.pravatar.cc/80?img=5" alt="Remote user" name="Remote User" />
-				<Separator vertical />
-				<Avatar name="Katherine Johnson" size="3.5rem" />
-			</div>
-		</div>
-	</section>
+	</Showcase>
+	<Showcase id="density" title="Density" names={['Toggle', 'Input']} demo="Density" height={20} />
+	<Showcase
+		id="navigation"
+		title="Navigation & display"
+		names={['Breadcrumbs', 'Separator', 'Avatar']}
+		demo="Display"
+	/>
+	<SampleSections
+		names={['SplitPane', 'ScrollArea', 'Icon', 'ExpandingContainer', 'Accordion', 'Stepper']}
+	/>
 </div>

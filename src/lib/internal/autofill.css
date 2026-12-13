@@ -1,0 +1,11 @@
+/* Password managers may change a live value without firing input or change. */
+@keyframes sl-autofill {
+	from,
+	to {
+		opacity: 1;
+	}
+}
+.sl-input :is(input, textarea):is(:autofill, :-webkit-autofill),
+.pin-entry > input:is(:autofill, :-webkit-autofill) {
+	animation: sl-autofill 1ms;
+}

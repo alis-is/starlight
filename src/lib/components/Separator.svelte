@@ -30,7 +30,7 @@
 	--c: var(--separator-color, var(--frost-border-color))
 	border: none
 	background-color: var(--c)
-	opacity: var(--separator-opacity, 0.5)
+	opacity: var(--separator-opacity, 1)
 
 	&:not(.vertical):not(.labelled)
 		width: 100%
@@ -56,5 +56,5 @@
 			flex: 1
 			height: var(--separator-thickness, 1px)
 			background-color: var(--c)
-			opacity: var(--separator-opacity, 0.5)
+			opacity: var(--separator-opacity, 1)
 </style>

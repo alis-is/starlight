@@ -1,71 +1,45 @@
 <script lang="ts">
-	interface Props {
-		expanded?: boolean;
-	}
-
-	let { expanded = false }: Props = $props();
+	let { expanded = false }: { expanded?: boolean } = $props();
 </script>
 
-<div class="nav-icon-wrap">
-	<div id="nav_expand_btn_icon" class:expanded>
-		<div></div>
-		<div></div>
-		<div></div>
-	</div>
-</div>
+<svg
+	aria-hidden="true"
+	viewBox="0 0 24 24"
+	class:expanded
+	stroke="currentColor"
+	stroke-width="2"
+	stroke-linecap="round"
+>
+	<path d="M2 12h20" />
+	<path d="M2 12h20" />
+	<path d="M2 12h20" />
+</svg>
 
 <style lang="sass">
-.nav-icon-wrap
-	--icon-line-height: 2px
+svg
+	place-self: center
+	width: var(--nav-menu-icon-size, 1.5rem)
+	height: var(--nav-menu-icon-size, 1.5rem)
 
-	display: flex
-	align-items: center
-	justify-content: center
-	margin-top: calc(var(--spacing) * -1)
-	margin-bottom: calc(var(--spacing) * -1)
-	max-width: var(--nav-menu-size)
+path
+	transform-origin: center
+	transform: translateX(-5px) scaleX(.5)
 
-	#nav_expand_btn_icon 
-		display: block
-		position: relative
-		outline: transparent
-		width: calc(var(--nav-menu-size) / 2)
-		height: calc(var(--nav-menu-size) / 2.5)
-					
-		div
-			position: absolute
-			left: 0
-			width: var(--icon-line-height)
-			height: var(--icon-line-height)
-			filter: invert(100%)
-			background-color: var(--nav-menu-background-color)
-			border-radius: var(--icon-line-height)
-			transition: 0.2s ease-in-out
+	&:first-child
+		transform: translate(-2px, -8px) scaleX(.8)
 
-		div:first-child 
-			top: 0
-			width: calc(var(--nav-menu-size) / 3)
+	&:last-child
+		transform: translateY(8px)
 
-		div:nth-child(2)
-			top: calc(50%  - var(--icon-line-height) / 2)
-			width: calc(var(--nav-menu-size) / 5)
+	@media (prefers-reduced-motion: no-preference)
+		transition: transform var(--sl-duration, 150ms) var(--sl-ease, ease-out)
 
-		div:last-child
-			top: calc(100%  - var(--icon-line-height))
-			width: calc(var(--nav-menu-size) / 2.5)
+.expanded path
+	transform: scaleX(0)
 
-		&.expanded 
-			div:first-child
-				top: calc(50%  - var(--icon-line-height) / 2)
-				width: calc(var(--nav-menu-size) / 2)
-				transform: rotateZ(45deg)
+	&:first-child
+		transform: rotate(45deg)
 
-			div:nth-child(2)
-				width: 0
-				margin-left: calc(var(--nav-menu-size) / 4)
-
-			div:last-child
-				top: calc(50%  - var(--icon-line-height) / 2)
-				width: calc(var(--nav-menu-size) / 2)
-				transform: rotateZ(-45deg)
+	&:last-child
+		transform: rotate(-45deg)
 </style>

@@ -3,7 +3,30 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>Starlight — Component Playground</title>
+		<script>
+			// Apply the saved palette before the first paint, even on a static page.
+			try {
+				const theme = localStorage.getItem('theme');
+				if (['dark', 'light', 'black', 'candy'].includes(theme))
+					document.documentElement.className = theme;
+			} catch {}
+		</script>
+		<link
+			rel="preload"
+			href="%sveltekit.assets%/fonts/geist-latin.woff2"
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
+		<style>
+			@font-face {
+				font-family: Geist;
+				font-weight: 100 900;
+				font-display: swap;
+				src: url('%sveltekit.assets%/fonts/geist-latin.woff2') format('woff2');
+			}
+		</style>
+		<link rel="icon" type="image/svg+xml" href="%sveltekit.assets%/mark.svg" />
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">

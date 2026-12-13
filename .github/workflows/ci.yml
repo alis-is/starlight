@@ -34,10 +34,23 @@ jobs:
       - name: Type-check
         run: pnpm check && pnpm check:playground
 
-      - name: Install Playwright browser
-        run: pnpm --filter playground exec playwright install --with-deps chromium
+      - name: Check compressed component sizes
+        run: pnpm check:size
 
-      - name: E2E tests
+      - name: Install Playwright browsers
+        run: pnpm --filter playground test:e2e:install
+
+      - name: Verify the packaged API and deprecated aliases
+        run: pnpm check:api
+
+      - name: Verify documented component styles in Chromium
+        run: pnpm check:css
+
+      - name: Check form and picker memory budgets
+        run: node apps/playground/scripts/check-memory.mjs
+        timeout-minutes: 3
+
+      - name: Browser, accessibility and visual regression tests
         run: pnpm test:e2e
 
       - name: Upload Playwright report

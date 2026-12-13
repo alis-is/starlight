@@ -1,0 +1,7 @@
+svg.svg-icon,
+.svg-icon svg {
+	fill: var(--svg-icon-fill, var(--text-color));
+	stroke: var(--svg-icon-stroke, none);
+	width: var(--svg-icon-width, auto);
+	height: var(--svg-icon-height, auto);
+}

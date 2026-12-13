@@ -3,6 +3,8 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig } from 'vite';
 import { fileURLToPath } from 'node:url';
+import { devImports } from './scripts/dev-imports.ts';
+import { componentApiPlugin } from './scripts/api-reference.ts';
 
 // Resolve @alis-is/starlight to its SOURCE (not the built dist/) so the
 // playground needs no prior `svelte-package` build and gets live HMR.
@@ -13,6 +15,8 @@ const base = (process.env.BASE_PATH ?? '') as '' | `/${string}`;
 
 export default defineConfig({
 	plugins: [
+		devImports(lib('')),
+		componentApiPlugin(lib('')),
 		sveltekit({
 			preprocess: vitePreprocess(),
 			adapter: adapter({ fallback: '404.html' }),

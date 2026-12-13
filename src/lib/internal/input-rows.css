@@ -1,0 +1,87 @@
+/* Align trailing actions with the value while keeping the full label clickable.
+   The extra class makes these rules independent of the consumer's import order. */
+.sl-control.sl-input.sl-input-rows {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-rows: auto auto;
+	grid-auto-flow: column;
+	padding-block: var(--input-vertical-spacing);
+}
+
+.sl-input-rows > .sl-field-content {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-rows: subgrid;
+	grid-row: 1 / 3;
+	row-gap: 0;
+}
+
+.sl-input-rows .sl-field-content .sl-field-label {
+	margin-block-end: var(--input-label-gap, 0.125rem);
+}
+
+.sl-input-rows > .sl-field-content > :last-child,
+.sl-input-rows > :not(.sl-field-content) {
+	grid-row: 2;
+}
+
+.sl-input-rows > * {
+	margin-block: calc(-1 * var(--input-vertical-spacing));
+}
+
+/* Match the type size and action targets on native and localized numeric inputs. */
+.sl-input-rows > button:last-child {
+	margin-inline-end: calc(var(--input-horizontal-spacing) / 2);
+}
+
+.sl-input-rows > button {
+	display: grid;
+	place-items: center;
+	width: clamp(24px, 1.875em, var(--sl-touch-target));
+	aspect-ratio: 1;
+	min-height: 24px;
+	max-height: calc(1lh + var(--input-vertical-spacing) * 2);
+	padding: 0;
+	border: none;
+	border-radius: calc(var(--input-border-radius) / 2);
+	background: transparent;
+	color: var(--hint-color);
+	font: inherit;
+	cursor: pointer;
+	touch-action: manipulation;
+	transition:
+		color var(--sl-duration),
+		background-color var(--sl-duration),
+		scale var(--sl-duration) var(--sl-ease);
+
+	&:hover:enabled,
+	&:focus-visible {
+		background: var(--accent-soft);
+		color: var(--accent);
+	}
+	&:active:enabled {
+		background-color: var(--sl-pressed);
+	}
+	&:focus-visible {
+		outline: var(--sl-focus-ring);
+		outline-offset: -2px;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		&:active:enabled {
+			scale: 0.9;
+		}
+	}
+	@media (pointer: coarse) {
+		width: var(--sl-touch-target);
+		height: var(--sl-touch-target);
+		max-height: none;
+	}
+	& svg {
+		display: block;
+		width: min(60%, 1.125em);
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.7;
+		stroke-linecap: round;
+	}
+}

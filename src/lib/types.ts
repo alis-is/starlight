@@ -14,6 +14,8 @@ export type NavMenuItemType = {
 	hidden?: boolean;
 	disabled?: boolean;
 	path?: string;
+	onclick?: () => void;
+	/** @deprecated Use onclick. */
 	click?: () => void;
 	isActive?: boolean | ((path: string) => boolean);
 };
@@ -22,9 +24,13 @@ export interface MenuItem<T = any> {
 	icon?: Icon;
 	label: string;
 	value: T;
+	/** Options with the same group are shown under a shared heading. */
+	group?: string;
 	hidden?: boolean;
 	disabled?: boolean;
 	isActive?: boolean;
+	onclick?: () => void;
+	/** @deprecated Use onclick. */
 	click?: () => void;
 }
 

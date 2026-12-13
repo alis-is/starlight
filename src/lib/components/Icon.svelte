@@ -32,9 +32,9 @@
 
 <style lang="sass">
 .icon
-	width: var(--icon-size)
-	height: var(--icon-size)
-	fill: var(--icon-color)
+	width: var(--icon-size, auto)
+	height: var(--icon-size, auto)
+	fill: var(--icon-color, currentColor)
 
 button.icon
 	background: none
@@ -44,4 +44,17 @@ button.icon
 	display: inline-flex
 	align-items: center
 	justify-content: center
+	color: inherit
+	border-radius: calc(var(--border-radius) / 2)
+	transition: background-color var(--sl-duration), color var(--sl-duration), scale var(--sl-duration) var(--sl-ease)
+
+	&:hover, &:focus-visible
+		color: var(--accent)
+
+	&:enabled:active
+		background-color: var(--sl-pressed)
+
+	@media (prefers-reduced-motion: no-preference)
+		&:active
+			scale: .96
 </style>

@@ -1,0 +1,65 @@
+{
+	"version": "v0.4.1",
+	"sizes": {
+		"ContactForm": {
+			"js": 26108,
+			"css": 5773
+		},
+		"Button": {
+			"js": 19713,
+			"css": 4169
+		},
+		"Input": {
+			"js": 21707,
+			"css": 4596
+		},
+		"Textarea": {
+			"js": 20697,
+			"css": 4140
+		},
+		"Tabs": {
+			"js": 18710,
+			"css": 4118
+		},
+		"Tooltip": {
+			"js": 15233,
+			"css": 4161
+		},
+		"Select": {
+			"js": 24311,
+			"css": 5020
+		},
+		"NavMenu": {
+			"js": 19235,
+			"css": 4770
+		},
+		"Toaster": {
+			"js": 19964,
+			"css": 4429
+		},
+		"DataGrid": {
+			"js": 24091,
+			"css": 4763
+		},
+		"DataGrid initial": {
+			"js": 24091,
+			"css": 4763
+		},
+		"Expander": {
+			"js": 21264,
+			"css": 4613
+		},
+		"ConfirmDialog": {
+			"js": 21049,
+			"css": 4638
+		},
+		"Pagination": {
+			"js": 18736,
+			"css": 4166
+		},
+		"FileInput": {
+			"js": 23407,
+			"css": 4588
+		}
+	}
+}

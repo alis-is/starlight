@@ -1,36 +1,76 @@
 // Shared styling for the playground demo pages.
 .demo-page
-	max-width: 900px
 	display: flex
 	flex-direction: column
-	gap: var(--spacing)
+	gap: 1.4rem
 
 .demo-page h1
-	margin: 0 0 var(--spacing-f2)
+	margin: 0 0 .4rem
+	letter-spacing: -.025em
+
+.demo-page code
+	overflow-wrap: anywhere
+
+.demo-page > h1
+	display: flex
+	align-items: center
+	gap: .28em
+	font-size: clamp(1.7rem, 3vw, 2.1rem)
+	font-weight: 600
+
+	&::before
+		content: ""
+		flex: none
+		width: .9em
+		height: .96em
+		background-color: var(--accent)
+		mask: url("./lib/star.svg") center / contain no-repeat
+
+		@media (prefers-reduced-motion: no-preference)
+			animation: twinkle calc(var(--sl-duration) * 3.5) var(--sl-ease)
+
+@keyframes twinkle
+	0%
+		transform: scale(.68) rotate(-18deg)
+		opacity: .45
+	55%
+		transform: scale(1.09) rotate(4deg)
+
+.app-layout :where(a, .theme-chip):focus-visible
+	outline: var(--sl-focus-ring)
+	outline-offset: 3px
 
 .demo-page .tagline
 	color: var(--hint-color)
 	margin: 0
 
-.demo-page section
-	background: var(--card-background-color)
+.demo-page > section
+	background: var(--card-background-color) var(--card-background-image)
 	backdrop-filter: var(--blur-filter)
 	border: 1px solid var(--frost-border-color)
-	border-radius: var(--border-radius)
-	padding: var(--spacing)
+	border-radius: calc(var(--border-radius) + 2px)
+	box-shadow: var(--card-box-shadow)
+	padding: clamp(1rem, 2vw, 1.75rem)
 
 .demo-page h2
-	margin-top: 0
+	margin: 0 0 1.25rem
+	font-size: 1.05rem
+	font-weight: 600
+	letter-spacing: -.01em
+
+.demo-page .margin-bottom
+	margin-bottom: var(--spacing)
 
 .demo-page .row
+	--button-width: auto
 	display: flex
 	flex-wrap: wrap
 	gap: var(--spacing)
-	align-items: flex-end
+	align-items: center
 
 .demo-page .field-grid
 	display: grid
-	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr))
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr))
 	gap: var(--spacing) var(--spacing)
 	align-items: start
 
@@ -39,20 +79,21 @@
 	flex-direction: column
 	gap: var(--spacing)
 
-.demo-page .field-label
-	display: block
-	margin-bottom: var(--spacing-f2)
-	font-size: calc(var(--font-size) * 0.8)
-	font-weight: bold
-	text-transform: uppercase
-	color: var(--hint-color)
-
 .demo-page .boxed
 	max-height: 340px
 	overflow: auto
+	// Leave room for the focus ring inside the scrollable area.
+	padding: 3px
+	margin: -3px
 	border-radius: var(--border-radius)
 
 .demo-page .result
+	overflow-wrap: anywhere
 	color: var(--hint-color)
 	font-size: 0.85rem
 	margin-bottom: 0
+
+// Theme switches use a single crossfade without moving the page.
+::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root)
+	animation-duration: calc(1.35 * var(--sl-duration))
+	animation-timing-function: var(--sl-ease)

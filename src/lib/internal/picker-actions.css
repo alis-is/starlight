@@ -1,0 +1,74 @@
+.sl-picker-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.25rem;
+	margin-block-start: 0.625rem;
+	padding-block-start: 0.625rem;
+	border-block-start: 1px solid var(--sl-border);
+}
+
+.sl-picker-actions button,
+.time-panel :where(.time-option) {
+	min-block-size: 2rem;
+	border: none;
+	border-radius: var(--input-border-radius);
+	font: inherit;
+	cursor: pointer;
+	touch-action: manipulation;
+	transition:
+		color var(--sl-duration),
+		background-color var(--sl-duration);
+}
+
+.sl-picker-actions button {
+	max-inline-size: 100%;
+	min-block-size: var(--sl-control-height);
+	padding: 0.25rem 0.5rem;
+	background: transparent;
+	color: var(--accent);
+	font-size: 0.875rem;
+	font-weight: 650;
+	overflow-wrap: anywhere;
+}
+
+.sl-picker-actions button:hover:enabled {
+	background: var(--accent-soft);
+}
+
+.sl-picker-actions button:active:enabled {
+	background: var(--sl-pressed);
+}
+
+.sl-picker-actions .primary:enabled {
+	background: var(--accent-strong);
+	color: var(--accent-contrast);
+}
+
+.sl-picker-actions .primary:hover:enabled {
+	background: color-mix(in srgb, var(--accent-strong) 91%, black);
+}
+
+.sl-picker-actions .primary:active:enabled {
+	background: color-mix(in srgb, var(--accent-strong) 85%, black);
+}
+
+.sl-picker-actions button:focus-visible,
+.time-panel .time-option:focus-visible {
+	outline: var(--sl-focus-ring);
+	outline-offset: -2px;
+}
+
+.sl-picker-actions button:disabled,
+.time-panel .time-option:disabled {
+	opacity: var(--sl-disabled-opacity);
+	cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+	.sl-picker-actions button,
+	.time-panel .time-option {
+		min-block-size: var(--sl-touch-target);
+	}
+}

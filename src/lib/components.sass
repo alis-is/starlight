@@ -7,13 +7,116 @@
 	backdrop-filter: var(--card-backdrop-filter, var(--blur-filter))
 	padding: var(--card-vertical-spacing, var(--spacing))  var(--card-horizontal-spacing, var(--spacing))
 	border-radius: var(--card-border-radius, var(--border-radius))
-	border: var(--card-border, 1px solid var(--frost-border-color, transparent))
+	border: var(--card-border, 1px solid var(--frost-border-color))
 	outline: var(--card-outline)
 	background-size: var(--card-background-size)
-	box-shadow: var(--card-box-shadow)
+	box-shadow: var(--card-box-shadow, var(--sl-elevation-1))
 	background-position: var(--card-background-position)
 	width: var(--card-width)
 	height: var(--card-height)
 	max-width: var(--card-max-width)
 	max-height: var(--card-max-height)
 	overflow: var(--card-overflow, hidden)
+
+// Keep labels and help text in flow, independent of the control's size.
+.sl-field, .sl-field-content
+	display: flex
+	flex-direction: column
+	min-width: 0
+
+.sl-field
+	width: 100%
+	text-align: start
+
+	&.disabled
+		opacity: var(--sl-disabled-opacity)
+
+.sl-field-label, .sl-field-hint
+	display: block
+	line-height: 1.4
+	overflow-wrap: anywhere
+
+.sl-field-label
+	margin-bottom: var(--spacing-f2)
+	color: var(--input-label-color, var(--text-color))
+	font-size: var(--input-label-font-size, calc(var(--font-size) * .8125))
+	font-weight: var(--input-label-font-weight, 600)
+
+.sl-field-content
+	flex: 1
+	gap: var(--input-label-gap, .125rem)
+
+	.sl-field-label
+		margin: 0
+		line-height: 1.25
+		transition: color var(--sl-duration)
+
+.sl-field-hint
+	padding-top: var(--input-hint-vertical-spacing, .3125rem)
+	padding-inline: var(--input-hint-horizontal-spacing, var(--input-horizontal-spacing))
+	color: var(--input-hint-color, var(--hint-color))
+	font-size: var(--input-hint-font-size)
+
+	&.invalid
+		color: color-mix(in srgb, var(--error-color) 75%, var(--text-color))
+
+.sl-control
+	box-sizing: border-box
+	width: 100%
+	min-width: 0
+	padding: var(--input-vertical-spacing) var(--input-horizontal-spacing)
+	border: 1px solid var(--input-border-color)
+	border-radius: var(--input-border-radius)
+	background-color: var(--input-background-color)
+	background-image: var(--input-background-image)
+	box-shadow: var(--input-box-shadow)
+	color: var(--input-text-color, var(--text-color))
+	font: inherit
+	font-size: var(--input-font-size, var(--font-size))
+	line-height: var(--input-line-height, 1.5)
+	outline: none
+	transition: background-color var(--sl-duration), border-color var(--sl-duration), box-shadow var(--sl-duration)
+
+	&:hover:where(:not(.sl-field.disabled *))
+		border-color: var(--input-hover-border-color, var(--hint-color))
+
+	&:is(:focus-within, [aria-expanded="true"], :has([aria-expanded="true"]))
+		background-color: var(--input-background-highlight-color)
+		--focus-color: var(--input-focus-color, var(--accent))
+		border-color: var(--focus-color)
+		box-shadow: 0 0 0 2px var(--input-focus-ring-color, color-mix(in srgb, var(--focus-color) 16%, transparent))
+
+		.sl-field-label
+			color: var(--input-focus-label-color, color-mix(in srgb, var(--focus-color) 75%, var(--text-color)))
+
+	@media (forced-colors: active)
+		&:focus-within
+			outline: 2px solid Highlight
+
+	&::placeholder, input::placeholder, textarea::placeholder, .sl-placeholder
+		color: var(--input-placeholder-color, var(--input-hint-color, var(--hint-color)))
+		opacity: 1
+
+.sl-control.sl-input
+	display: flex
+	align-items: center
+	padding: 0
+
+	.sl-field-content
+		padding: var(--input-vertical-spacing) var(--input-horizontal-spacing)
+		cursor: text
+
+	input, textarea
+		min-width: 0
+		padding: 0
+		border: none
+		background: transparent
+		color: inherit
+		font: inherit
+		outline: none
+		caret-color: var(--input-focus-color, var(--accent))
+
+:is(.sl-field.invalid, .sl-form-field[data-invalid])
+	.sl-control
+		--input-focus-color: var(--error-color)
+		border-color: var(--error-color)

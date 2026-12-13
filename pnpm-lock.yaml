@@ -83,6 +83,9 @@ importers:
       '@types/node':
         specifier: ^26.6.10
         version: 26.6.10
+      axe-core:
+        specifier: 4.10.3
+        version: 4.10.3
       sass:
         specifier: ^1.108.2
         version: 1.108.2
@@ -568,6 +571,10 @@ packages:
   aria-query@5.3.1:
     resolution: {integrity: sha512-Z/ZeOgVl7bcSYZ/u/rh0fOpvEpq//LZmdbkXyc7syVzjPAhfOa9ebsdTSjEBDU4vs5nC98Kfduj1uFo0qyET3g==}
     engines: {node: '>= 0.4'}
+
+  axe-core@4.10.3:
+    resolution: {integrity: sha512-Xm7bpRXnDSX2YE2YFfBk2FnF0ep6tmG7xPh8iHee8MIcrgq762Nkce856dYtJYLkuIoYZvGfTs/PbZhideTcEg==}
+    engines: {node: '>=4'}
 
   axobject-query@4.1.0:
     resolution: {integrity: sha512-qIj0G9wZbMGNLjLmg1PT6v2mE9AH2zlnADJD/2tC6E00hgmhUOfEB6greHPAfLRSufHqROIUTkw6E+M3lH0PTQ==}
@@ -1694,6 +1701,8 @@ snapshots:
   args-tokenizer@0.3.0: {}
 
   aria-query@5.3.1: {}
+
+  axe-core@4.10.3: {}
 
   axobject-query@4.1.0: {}
 

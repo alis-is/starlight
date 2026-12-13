@@ -1,6 +1,12 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
+	import { syncFormReset, syncValueDefault } from '../internal/form-reset.ts';
+
 	interface Props {
 		value?: number;
+		defaultValue?: number;
+		name?: string;
+		form?: string;
 		min?: number;
 		max?: number;
 		step?: number;
@@ -12,8 +18,11 @@
 		[key: string]: any;
 	}
 
+	const uid = $props.id();
 	let {
-		value = $bindable(0),
+		id = uid,
+		defaultValue,
+		value = $bindable(defaultValue ?? 0),
 		min = 0,
 		max = 100,
 		step = 1,
@@ -24,17 +33,32 @@
 		...rest
 	}: Props = $props();
 
+	const initialValue = untrack(() => value ?? '');
 	const percent = $derived(max === min ? 0 : ((value - min) / (max - min)) * 100);
+	let input: HTMLInputElement;
 </script>
 
 <div class="sl-slider {klass}" class:disabled style:--sl-slider-fill="{percent}%">
 	{#if label || showValue}
 		<div class="sl-slider-head">
-			{#if label}<span class="sl-slider-label">{label}</span>{/if}
+			{#if label}<label for={id} class="sl-field-label">{label}</label>{/if}
 			{#if showValue}<span class="sl-slider-value">{value}</span>{/if}
 		</div>
 	{/if}
-	<input type="range" bind:value {min} {max} {step} {disabled} {...rest} />
+	<input
+		bind:this={input}
+		{id}
+		type="range"
+		{min}
+		{max}
+		{step}
+		{disabled}
+		defaultValue={initialValue}
+		bind:value={() => value, (next) => (value = input?.valueAsNumber ?? next)}
+		use:syncFormReset={(control) => (value = control.valueAsNumber)}
+		use:syncValueDefault={defaultValue ?? ''}
+		{...rest}
+	/>
 </div>
 
 <style lang="sass">
@@ -42,75 +66,85 @@
 	width: 100%
 
 	&.disabled
-		opacity: 0.5
+		opacity: var(--sl-disabled-opacity)
 
 	.sl-slider-head
 		display: flex
 		justify-content: space-between
 		align-items: baseline
-		margin-bottom: var(--spacing-f2)
-
-	.sl-slider-label
-		font-size: var(--input-label-font-size)
-		font-weight: var(--input-label-font-weight)
-		text-transform: uppercase
-		color: var(--hint-color)
 
 	.sl-slider-value
 		font-variant-numeric: tabular-nums
+		font-weight: 600
 		color: var(--text-color)
 
 	input[type="range"]
 		--track: var(--slider-track-color, var(--progress-bar-background-color))
 		-webkit-appearance: none
 		appearance: none
+		margin: 0
 		width: 100%
 		height: var(--slider-thumb-size, 18px)
 		background: transparent
 		cursor: pointer
 
+		@media (pointer: coarse)
+			min-height: var(--sl-touch-target)
+			touch-action: pan-y pinch-zoom
+
 		&:disabled
 			cursor: not-allowed
 
-		// track (WebKit)
+		@media (prefers-reduced-motion: no-preference)
+			&:enabled:hover
+				--thumb-scale: 1.05
+
+			&:enabled:active
+				--thumb-scale: .84, 1.14
+
 		&::-webkit-slider-runnable-track
 			height: var(--slider-track-height, 5px)
 			border-radius: 999px
-			background: linear-gradient(to right, var(--accent) var(--sl-slider-fill), var(--track) var(--sl-slider-fill))
+			background: linear-gradient(var(--fill-direction, to right), var(--accent) var(--sl-slider-fill), var(--track) var(--sl-slider-fill))
+
+		&:dir(rtl)::-webkit-slider-runnable-track
+			--fill-direction: to left
 
 		&::-moz-range-track
 			height: var(--slider-track-height, 5px)
 			border-radius: 999px
-			background: var(--track)
+			background-color: var(--track)
 
 		&::-moz-range-progress
 			height: var(--slider-track-height, 5px)
 			border-radius: 999px
-			background: var(--accent)
+			background-color: var(--accent)
 
-		// thumb
 		&::-webkit-slider-thumb
 			-webkit-appearance: none
 			appearance: none
-			width: var(--slider-thumb-size, 18px)
-			height: var(--slider-thumb-size, 18px)
 			margin-top: calc((var(--slider-track-height, 5px) - var(--slider-thumb-size, 18px)) / 2)
-			border-radius: 50%
-			background: var(--slider-thumb-color, var(--accent))
-			border: 2px solid var(--slider-thumb-border-color, var(--accent-contrast))
-			box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3)
 
-		&::-moz-range-thumb
-			width: var(--slider-thumb-size, 18px)
-			height: var(--slider-thumb-size, 18px)
-			border-radius: 50%
-			background: var(--slider-thumb-color, var(--accent))
-			border: 2px solid var(--slider-thumb-border-color, var(--accent-contrast))
-			box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3)
+		@each $thumb in ("::-webkit-slider-thumb", "::-moz-range-thumb")
+			&#{$thumb}
+				box-sizing: border-box
+				width: var(--slider-thumb-size, 18px)
+				height: var(--slider-thumb-size, 18px)
+				border-radius: 50%
+				background-color: var(--slider-thumb-color, var(--accent))
+				border: 2px solid var(--slider-thumb-border-color, var(--accent-contrast))
+				transform: scale(var(--thumb-scale, 1))
+				transition: transform calc(1.4 * var(--sl-duration)) var(--sl-spring)
 
-		&:focus-visible::-webkit-slider-thumb
-			box-shadow: 0 0 0 3px var(--accent-soft)
+			&:focus-visible#{$thumb}
+				outline: var(--sl-focus-ring, 2px solid var(--accent))
+				outline-offset: 2px
 
-		&:focus-visible::-moz-range-thumb
-			box-shadow: 0 0 0 3px var(--accent-soft)
+@media (forced-colors: active)
+	.sl-slider input[type="range"]
+		forced-color-adjust: none
+		--slider-track-color: CanvasText
+		--accent: Highlight
+		--slider-thumb-color: Highlight
+		--slider-thumb-border-color: Canvas
 </style>

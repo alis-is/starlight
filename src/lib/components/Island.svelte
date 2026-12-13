@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getLocale } from '../internal/locale.ts';
 	import AngleRight from '../icons/angle-right.svelte';
 	import AngleLeft from '../icons/angle-left.svelte';
 	import { ExpandingContainerDirection } from '../types.ts';
@@ -8,19 +9,38 @@
 
 	interface Props {
 		isOpen?: boolean;
+		icon?: Snippet;
+		onchange?: (isOpen: boolean) => void;
+		/** @deprecated Use icon. */
 		island_icon?: Snippet;
 		children?: Snippet;
 	}
 
-	let { isOpen = $bindable(false), island_icon, children }: Props = $props();
+	const i18n = getLocale();
+	let {
+		isOpen = $bindable(false),
+		island_icon,
+		icon: iconProp,
+		onchange,
+		children
+	}: Props = $props();
+	const icon = $derived(iconProp ?? island_icon);
 </script>
 
 <div class="island-wrap">
 	<div class="island sl-card">
-		<div class="island-icon">
-			<Button onclick={() => (isOpen = !isOpen)}>
+		<div class="island-icon" class:open={isOpen}>
+			<Button
+				type="button"
+				aria-label={i18n.text('Toggle tools')}
+				aria-expanded={isOpen}
+				onclick={() => {
+					isOpen = !isOpen;
+					onchange?.(isOpen);
+				}}
+			>
 				<div class="island-icon-content custom" class:open={isOpen}>
-					{#if island_icon}{@render island_icon()}{:else}
+					{#if icon}{@render icon()}{:else}
 						<AngleLeft />
 					{/if}
 				</div>
@@ -40,8 +60,10 @@
 
 <style lang="sass">
 .island-wrap
+	--button-focus-offset: -3px
 	--card-vertical-spacing: 0
 	--card-horizontal-spacing: 0
+
 .island
 	display: grid
 	grid-template-columns: 1fr auto
@@ -54,23 +76,29 @@
 	--button-horizontal-spacing: 0
 	--button-border-radius: 0
 	--button-height: 100%
-	--button-width: var(--island-collapsed-width)
+	--button-width: var(--island-collapsed-width, var(--nav-menu-item-height))
 	--button-background-color: transparent
 	--button-background-image: none
+	--button-box-shadow: none
+	--button-hover-box-shadow: none
 	--button-text-color: var(--accent)
 	--button-hover-background-color: var(--accent-soft)
+	--button-hover-background-image: none
 	--button-hover-text-color: var(--accent)
 
 	.island-icon
 		cursor: pointer
 		position: relative
-		min-height: var(--island-collapsed-height)
-		width: var(--island-collapsed-width)
+		min-height: var(--island-collapsed-height, var(--nav-menu-item-height))
+		width: var(--island-collapsed-width, var(--nav-menu-item-height))
 		align-self: stretch
 		justify-content: center
 		align-items: center
 		display: flex
 		grid-area: tools-icon
+
+		&.open
+			--button-background-color: var(--accent-soft)
 
 		.island-icon-content
 			position: absolute
@@ -78,11 +106,11 @@
 			display: flex
 			justify-content: center
 			align-items: center
+			transition: opacity var(--sl-duration, 0.2s), transform var(--sl-duration, 0.2s) var(--sl-ease, ease-in-out)
 
 		.chevron
 			opacity: 0
 			transform: scale(0.5)
-			transition: all 0.2s ease-in-out
 
 			&.open
 				opacity: 1
@@ -90,16 +118,15 @@
 
 		.custom
 			opacity: 1
-			transition: all 0.2s ease-in-out
 
 			&.open
 				opacity: 0
 				transform: scale(0.5)
 
 		:global(svg)
-			fill: var(--button-text-color, var(--accent-contrast))
-			width: var(--island-icon-width)
-			height: var(--island-icon-height)
+			fill: currentColor
+			width: var(--island-icon-width, var(--menu-item-icon-size, var(--common-line-height)))
+			height: var(--island-icon-height, var(--menu-item-icon-size, var(--common-line-height)))
 
 	.island-content
 		display: flex
@@ -111,6 +138,5 @@
 
 		&.open
 			padding: var(--island-content-padding, var(--spacing-f2) var(--spacing))
-			border-right: 1px solid var(--frost-border-color)
-
+			border-inline-end: 1px solid var(--frost-border-color)
 </style>

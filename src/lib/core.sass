@@ -1,0 +1,131 @@
+@use "sass:meta"
+
+// Opt out of unused shared rules and additional palettes at Sass compile time.
+$components: true !default
+$themes: light black candy !default
+@if $components
+	@include meta.load-css("components.sass")
+@include meta.load-css("themes/dark.sass")
+@each $theme in $themes
+	@include meta.load-css("themes/#{$theme}.sass")
+
+// Recalculate derived spacing at each density boundary, including nested groups.
+:where(:root, [data-sl-density])
+	--sl-control-height: 2.5rem
+	--spacing: var(--sl-spacing, 15px)
+	@for $i from 2 through 5
+		--spacing-x#{$i}: calc(var(--spacing) * #{$i})
+		--spacing-f#{$i}: calc(var(--spacing) / #{$i})
+	--button-horizontal-spacing: 1.15em
+	--button-vertical-spacing: .625em
+	--input-vertical-spacing: .4375rem
+	--input-horizontal-spacing: .75rem
+	--checkbox-label-padding-left: var(--spacing-f2)
+
+:where([data-sl-density="compact"])
+	--sl-control-height: 2rem
+	--spacing: var(--sl-spacing, 10px)
+	--button-horizontal-spacing: .9em
+	--button-vertical-spacing: .5em
+	--input-vertical-spacing: .1875rem
+	--input-horizontal-spacing: .625rem
+
+// Keep defaults below theme selectors, including the classless dark theme.
+:where(:root)
+	--border-radius: 10px
+	--sl-focus-ring: 2px solid var(--accent)
+	--sl-touch-target: 2.75rem
+	--sl-disabled-opacity: .55
+	--sl-pressed: color-mix(in srgb, var(--accent) 18%, transparent)
+
+	// Shared roles keep surfaces, outlines and elevation consistent across themes.
+	--sl-surface: var(--card-background-color)
+	--sl-raised: var(--menu-background-color)
+	--sl-border: var(--frost-border-color)
+	--sl-muted: var(--hint-color)
+	--sl-elevation-1: none
+	--sl-elevation-2: var(--menu-box-shadow)
+	--sl-elevation-3: 0 20px 60px -16px #0005, var(--menu-box-shadow)
+
+	// common
+	--common-line-height: 1.5rem
+
+	// The navigation rail width also positions adjacent page content.
+	--nav-menu-size: 49px
+	--nav-menu-item-height: var(--nav-menu-size)
+
+	// input
+	--input-border-radius: var(--border-radius)
+	--input-hint-font-size: calc(var(--font-size) * .8)
+
+	// checkbox
+	--checkbox-box-size: 1.125rem
+
+	// toggle
+	--toggle-size: 1.25rem
+
+
+	// ---------------------------------------------------------------
+	// Theme colors and interaction timing.
+	// ---------------------------------------------------------------
+	--font-size: 1rem
+	--letter-spacing: normal
+
+	--sl-ease: cubic-bezier(.2, .75, .25, 1)
+	--sl-spring: cubic-bezier(.22, 1.45, .35, 1)
+	--sl-duration: 150ms
+	// Multipliers preserve local duration overrides, including zero.
+	--sl-press: .55
+	--sl-enter: 1.35
+	--sl-exit: 1
+	--sl-settle: 1.6
+
+	--error-color: #ef4444
+	--success-color: #22c55e
+	--warning-color: #f59e0b
+
+	// Surface images and blur are optional theme overrides.
+	--page-background-image: none
+	--card-background-image: none
+	--blur-filter: none
+
+	// button → accent
+	--button-background-color: var(--accent-strong)
+	--button-text-color: var(--accent-contrast)
+	// keep the contrast colour on hover — otherwise text falls back to the
+	// inherited page colour and becomes unreadable on the hover background.
+	--button-hover-text-color: var(--accent-contrast)
+	--button-hover-background-color: color-mix(in srgb, var(--button-background-color) 91%, black)
+
+:root.light, :root.candy
+	--error-color: #bf3543
+	--success-color: #158361
+	--warning-color: #ac680c
+
+@media (prefers-reduced-motion: reduce)
+	:root
+		--sl-duration: 0s
+
+// Reduce spacing on narrow screens.
+@media screen and (max-width: 400px)
+	:where(:root, [data-sl-density])
+		--spacing: var(--sl-spacing, 7px)
+
+.unstyle-button
+	background: none
+	border: none
+	padding: 0
+	font: inherit
+	cursor: pointer
+	outline: inherit
+	appearance: none
+	text-align: inherit
+	color: var(--button-text-color)
+
+.sl-sr-only
+	position: absolute
+	inline-size: 1px
+	block-size: 1px
+	overflow: hidden
+	clip-path: inset(50%)
+	white-space: nowrap

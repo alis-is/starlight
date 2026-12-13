@@ -28,6 +28,8 @@
 	"types": "./dist/index.d.ts",
 	"files": [
 		"dist",
+		"!dist/la/src/**",
+		"!dist/la/build.*",
 		"!dist/**/*.test.*",
 		"!dist/**/*.spec.*"
 	],
@@ -51,6 +53,7 @@
 			"types": "./dist/*.d.ts",
 			"default": "./dist/*.js"
 		},
+		"./core.sass": "./dist/core.sass",
 		"./style.sass": "./dist/style.sass",
 		"./package.json": "./package.json",
 		"./*": "./dist/*"
@@ -62,8 +65,8 @@
 	"scripts": {
 		"dev": "pnpm --filter playground dev",
 		"dev:package": "svelte-package --watch",
-		"build": "svelte-package && publint",
-		"prepack": "svelte-package",
+		"build": "svelte-package && node scripts/compact-icons.mjs && publint",
+		"prepack": "svelte-package && node scripts/compact-icons.mjs",
 		"check": "svelte-check --tsconfig ./tsconfig.json",
 		"icons:build": "node src/lib/la/build.mjs",
 		"lint": "prettier --check . && eslint .",
@@ -71,6 +74,9 @@
 		"release": "bumpp",
 		"build:playground": "pnpm --filter playground build",
 		"check:playground": "pnpm --filter playground check",
+		"check:api": "node apps/playground/scripts/check-api.mjs",
+		"check:css": "node --experimental-strip-types apps/playground/scripts/check-css-effects.mjs",
+		"check:size": "node apps/playground/scripts/check-size.mjs",
 		"test:e2e": "pnpm --filter playground test:e2e"
 	},
 	"peerDependencies": {

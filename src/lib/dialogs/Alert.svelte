@@ -1,7 +1,8 @@
 <script lang="ts">
-	import OverlayDialog from './Overlay.svelte';
+	import { getLocale } from '../internal/locale.ts';
+	import DialogPanel from '../internal/DialogPanel.svelte';
 	import Button from '../components/Button.svelte';
-	import type { Snippet } from 'svelte';
+	import { onDestroy, type Snippet } from 'svelte';
 
 	interface AlertDialogState {
 		title: string;
@@ -9,80 +10,57 @@
 		hint: string;
 	}
 
-	const default_state: AlertDialogState = {
-		title: 'Prompt',
-		message: '',
-		hint: ''
-	};
-	let active_state = $state(default_state);
+	const i18n = getLocale();
+	function defaults(): AlertDialogState {
+		return {
+			title: i18n.text('Alert'),
+			message: '',
+			hint: ''
+		};
+	}
+	let active_state = $state(defaults());
 	let is_open = $state(false);
 
+	const titleId = $props.id();
+
 	interface Props {
-		title?: Snippet<[any]>;
-		message?: Snippet<[any]>;
+		title?: Snippet<[AlertDialogState]>;
+		message?: Snippet<[AlertDialogState]>;
 	}
 	let { title, message }: Props = $props();
 
-	let close_finalizer: () => void = $state(() => {});
+	let pending: Promise<void> | undefined;
+	let settle: (() => void) | undefined;
+
 	function close() {
 		is_open = false;
+		settle?.();
+		settle = undefined;
+		pending = undefined;
 	}
+	onDestroy(close);
 
 	export async function alert(options: Partial<AlertDialogState>): Promise<void> {
+		if (pending) return pending;
 		is_open = true;
-		active_state = { ...default_state, ...options };
-		return new Promise((resolve) => {
-			close_finalizer = () => {
-				close();
-				resolve();
-			};
+		active_state = { ...defaults(), ...options };
+		pending = new Promise((resolve) => {
+			settle = resolve;
 		});
+		return pending;
 	}
 </script>
 
-<OverlayDialog bind:open={is_open}>
-	<div class="alert-wrap sl-card">
-		{#if title}{@render title(active_state)}{:else}
-			<h2 class="title">{active_state.title}</h2>
-		{/if}
-		{#if message}{@render message(active_state)}{:else if active_state.message}
-			<p class="message">{active_state.message}</p>
-		{/if}
-		<div class="controls padding-top">
-			<div class="control-button" style:grid-column="3">
-				<Button label="close" onclick={() => close_finalizer()} />
-			</div>
-		</div>
-	</div>
-</OverlayDialog>
-
-<style lang="sass">
-.alert-wrap	
-	position: relative
-	display: grid
-	grid-auto-rows: auto
-	grid-template-columns: minmax(100px, 1fr)
-	gap: var(--spacing)
-	
-	width: var(--alert-dialog-width, auto)
-	min-width: var(--alert-dialog-min-width, 280px)
-	max-width: var(--alert-dialog-max-width, 500px)
-
-	.title 
-		text-align: center
-
-
-	.message
-		margin: var(--spacing-x2)
-		margin-top: 0px
-		margin-bottom: 0px
-
-	.controls
-		display: flex
-		justify-content: center
-		align-items: center
-
-		.control-button
-			min-width: 150px
-			--button-horizontal-spacing: var(--spacing-x2)
-</style>
+<DialogPanel
+	bind:open={is_open}
+	kind="alert"
+	state={active_state}
+	{titleId}
+	{title}
+	{message}
+	ondismiss={close}
+>
+	{#snippet actions()}
+		<Button type="button" label={i18n.text('Close')} autofocus onclick={close} />
+	{/snippet}
+</DialogPanel>

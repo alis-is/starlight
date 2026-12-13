@@ -4,8 +4,7 @@ export type Theme = (typeof THEMES)[number];
 const KEY = 'theme';
 
 export function loadTheme(): Theme {
-	const stored = typeof localStorage !== 'undefined' ? localStorage.getItem(KEY) : null;
-	return (THEMES as readonly string[]).includes(stored ?? '') ? (stored as Theme) : 'dark';
+	return THEMES.find((theme) => document.documentElement.classList.contains(theme)) ?? 'dark';
 }
 
 export function applyTheme(theme: Theme) {

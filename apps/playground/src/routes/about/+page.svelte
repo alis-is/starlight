@@ -1,20 +1,23 @@
-<div class="page">
+<div class="demo-page">
 	<h1>About Starlight</h1>
-	<p>
-		Starlight is a themeable Svelte 5 UI component library, published as
-		<code>@alis-is/starlight</code>. This playground is a static SvelteKit site that exercises every
-		component and is deployed to GitHub Pages.
-	</p>
-	<p>
-		Icons are provided by <a href="https://icons8.com/line-awesome">Line Awesome</a> by Icons8.
-	</p>
+	<section>
+		<h2>Component playground</h2>
+		<p>
+			Starlight is a themeable Svelte 5 UI component library, published as
+			<code>@alis-is/starlight</code>. Try the components here and switch themes to see how they
+			look.
+		</p>
+		<p>
+			Icons are provided by <a href="https://icons8.com/line-awesome">Line Awesome</a> by Icons8.
+		</p>
+	</section>
 </div>
 
 <style lang="sass">
-.page
-	max-width: 720px
-	color: var(--text-color)
+p
+	max-width: 65ch
+	line-height: 1.6
 
 a
-	color: var(--text-color)
+	color: var(--accent)
 </style>

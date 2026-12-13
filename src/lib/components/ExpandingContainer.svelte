@@ -13,85 +13,67 @@
 		direction = ExpandingContainerDirection.vertical,
 		children
 	}: Props = $props();
-
-	let contentElement: HTMLDivElement;
-	let containerElement: HTMLDivElement;
-	let contentHeight = $state('0px');
-	let contentWidth = $state('0px');
-
-	function computeHeight(element: HTMLDivElement) {
-		if (!element) {
-			return ``;
-		}
-		const computedStyle = getComputedStyle(element);
-		const height = computedStyle.getPropertyValue('--expanding-container-expanded-height');
-		if (height === 'auto') {
-			return `${contentElement.clientHeight}px`;
-		}
-		return height;
-	}
-
-	function computeWidth(element: HTMLDivElement) {
-		if (!element) {
-			return ``;
-		}
-		const computedStyle = getComputedStyle(element);
-		const width = computedStyle.getPropertyValue('--expanding-container-expanded-width');
-		if (width === 'auto') {
-			return `${contentElement.clientWidth}px`;
-		}
-		return width;
-	}
-
-	$effect(() => {
-		contentHeight = isOpen ? computeHeight(containerElement) : `0px`;
-		contentWidth = isOpen ? computeWidth(containerElement) : `0px`;
-	});
 </script>
 
 <div
 	class:container-vertical={direction === ExpandingContainerDirection.vertical}
 	class:container-horizontal={direction === ExpandingContainerDirection.horizontal}
-	bind:this={containerElement}
-	style:height={direction === ExpandingContainerDirection.vertical ? contentHeight : ''}
-	style:width={direction === ExpandingContainerDirection.horizontal ? contentWidth : ''}
 	class:open={isOpen}
-	class:overflow-auto={contentHeight === ''}
+	inert={!isOpen}
 >
-	<div bind:this={contentElement} class="content">
+	<div class="content">
 		{@render children?.()}
 	</div>
 </div>
 
 <style lang="sass">
-.container-vertical 
+.container-vertical, .container-horizontal
+	// Let the browser track content changes without measuring both axes on every toggle.
+	interpolate-size: allow-keywords
+	overflow: var(--expanding-container-overflow, hidden)
+	position: relative
+
+	.content
+		padding: var(--expanding-container-padding, 0)
+
+.container-vertical
 	height: var(--expanding-container-collapsed-height, 0)
 	max-height: var(--expanding-container-max-height)
-	overflow: var(--expanding-container-overflow, hidden)
-	transition: height var(--expanding-container-transition-duration) ease-in-out
-	position: relative
+	transition: height var(--expanding-container-transition-duration, calc(1.4 * var(--sl-duration, 150ms))) var(--sl-ease, ease-in-out)
 
-	&.open 
+	&.open
 		height: var(--expanding-container-expanded-height, auto)
 
-	
-	.content 
-		height: auto
-		padding: var(--expanding-container-padding, 0)
-
-.container-horizontal 
+.container-horizontal
 	width: var(--expanding-container-collapsed-width, 0)
 	max-width: var(--expanding-container-max-width)
-	overflow: var(--expanding-container-overflow, hidden)
-	transition: width var(--expanding-container-transition-duration) ease-in-out
-	position: relative
+	transition: width var(--expanding-container-transition-duration, calc(1.4 * var(--sl-duration, 150ms))) var(--sl-ease, ease-in-out)
 	height: 100%
 
-	&.open 
+	&.open
 		width: var(--expanding-container-expanded-width, auto)
 
-	.content 
+	.content
 		height: 100%
 		width: max-content
-		padding: var(--expanding-container-padding, 0)
+
+// Grid tracks also interpolate intrinsic content in browsers without auto sizing transitions.
+@supports not (interpolate-size: allow-keywords)
+	.container-vertical
+		display: grid
+		height: auto
+		min-height: var(--expanding-container-collapsed-height, 0)
+		grid-template-rows: 0fr
+		transition-property: grid-template-rows
+
+		.content
+			min-height: 0
+			overflow: hidden
+
+		&.open
+			grid-template-rows: 1fr
+
+@media (prefers-reduced-motion: reduce)
+	.container-vertical, .container-horizontal
+		transition: none
 </style>

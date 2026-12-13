@@ -30,6 +30,8 @@
 			import('@xterm/xterm'),
 			import('@xterm/addon-fit')
 		]);
+		// The route may have unmounted while the optional peers were loading.
+		if (!terminalContainer?.isConnected) return;
 		term = new Terminal(options);
 		const fitAddon = new FitAddon();
 		term.loadAddon(fitAddon);
@@ -72,6 +74,12 @@
 	border-radius: var(--terminal-border-radius, var(--border-radius))
 	background: var(--terminal-background, #0b0e14)
 	overflow: hidden
+	border: 1px solid var(--frost-border-color)
+	transition: border-color var(--sl-duration), box-shadow var(--sl-duration)
+
+	&:focus-within
+		border-color: var(--accent)
+		box-shadow: 0 0 0 2px var(--accent-soft)
 
 	.terminal
 		width: 100%

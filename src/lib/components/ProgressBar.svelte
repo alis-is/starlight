@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { numberFormat } from '../internal/intl.ts';
+	import { getLocale } from '../internal/locale.ts';
 	interface Props {
 		message?: string;
 		hint?: string;
@@ -7,8 +9,9 @@
 		class?: string;
 	}
 
+	const i18n = getLocale();
 	let {
-		message = 'Loading...',
+		message = i18n.text('Loading...'),
 		hint = '',
 		progress = 0,
 		total = 100,
@@ -17,9 +20,10 @@
 
 	const indeterminate = $derived(progress === 'indeterminate');
 	const ratio = $derived(
-		indeterminate ? 0 : Math.min(Math.max((Number(progress) / total) * 100, 0), 100)
+		indeterminate || total <= 0 ? 0 : Math.min(Math.max((Number(progress) / total) * 100, 0), 100)
 	);
-	const percentage = $derived(indeterminate ? '' : `${ratio.toFixed(0)}%`);
+	const formatter = $derived(numberFormat(i18n.locale, { style: 'percent' }));
+	const percentage = $derived(indeterminate ? '' : formatter.format(ratio / 100));
 </script>
 
 <div class="sl-progressbar {klass}">
@@ -32,12 +36,13 @@
 	<div
 		class="sl-progressbar-track"
 		role="progressbar"
+		aria-label={message || i18n.text('Progress')}
 		aria-valuenow={indeterminate ? undefined : ratio}
 	>
 		<div
 			class="sl-progressbar-fill"
 			class:indeterminate
-			style:width={indeterminate ? undefined : percentage}
+			style:transform={indeterminate ? undefined : `translateX(${ratio - 100}%)`}
 		></div>
 	</div>
 	{#if hint}<div class="sl-progressbar-hint">{hint}</div>{/if}
@@ -49,6 +54,8 @@
 	flex-direction: column
 	gap: var(--spacing-f2)
 	width: var(--progress-bar-width, 100%)
+	min-width: 0
+	overflow-wrap: anywhere
 
 	.sl-progressbar-head
 		display: flex
@@ -57,6 +64,7 @@
 		gap: var(--spacing)
 
 	.sl-progressbar-percent
+		flex: none
 		font-variant-numeric: tabular-nums
 		color: var(--hint-color)
 
@@ -67,24 +75,46 @@
 		background-color: var(--progress-bar-background-color)
 		overflow: hidden
 
+		&:dir(rtl)
+			direction: ltr
+			scale: -1 1
+
 	.sl-progressbar-fill
 		height: 100%
 		border-radius: inherit
-		background-color: var(--progress-bar-progress-color)
-		transition: width 0.3s ease
+		background-color: var(--progress-bar-progress-color, var(--accent))
+		transition: transform calc(var(--sl-settle) * var(--sl-duration)) var(--sl-ease, ease)
 
 		&.indeterminate
 			width: 40%
-			background: linear-gradient(90deg, transparent, var(--progress-bar-progress-color), transparent)
-			animation: sl-progress-indeterminate 1.3s ease-in-out infinite
+			animation: sl-progress-indeterminate 1.4s ease-in-out infinite
 
 	.sl-progressbar-hint
-		font-size: var(--progress-bar-hint-font-size)
+		font-size: var(--progress-bar-hint-font-size, calc(var(--font-size) * .8))
 		color: var(--hint-color)
 
 @keyframes sl-progress-indeterminate
 	0%
-		transform: translateX(-120%)
+		transform: translateX(-100%)
 	100%
-		transform: translateX(320%)
+		transform: translateX(250%)
+
+@media (prefers-reduced-motion: reduce)
+	.sl-progressbar .sl-progressbar-fill
+		transition: none
+
+		&.indeterminate
+			transform: translateX(75%)
+			animation: none
+
+@media (forced-colors: active)
+	.sl-progressbar
+		forced-color-adjust: none
+		--progress-bar-background-color: Canvas
+		--progress-bar-progress-color: Highlight
+		--hint-color: CanvasText
+		color: CanvasText
+
+		.sl-progressbar-track
+			outline: 1px solid CanvasText
 </style>

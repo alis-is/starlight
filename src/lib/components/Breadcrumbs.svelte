@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getLocale } from '../internal/locale.ts';
 	import type { Snippet } from 'svelte';
 
 	interface Crumb {
@@ -16,10 +17,11 @@
 		class?: string;
 	}
 
+	const i18n = getLocale();
 	let { items = [], separator = '›', item, class: klass = '' }: Props = $props();
 </script>
 
-<nav class="sl-breadcrumbs {klass}" aria-label="Breadcrumb">
+<nav class="sl-breadcrumbs {klass}" aria-label={i18n.text('Breadcrumb')}>
 	<ol>
 		{#each items as crumb, i (i)}
 			{@const last = i === items.length - 1}
@@ -64,10 +66,16 @@
 		color: var(--hint-color)
 		text-decoration: none
 		border-radius: calc(var(--border-radius) / 2)
-		transition: color 0.12s
+		transition: color var(--sl-duration, 0.12s)
 
-		&:hover
+		&:is(:hover, :focus-visible):not(.current)
 			color: var(--accent)
+			text-decoration: underline
+			text-underline-offset: 0.2em
+
+		&:focus-visible
+			outline: 2px solid var(--accent)
+			outline-offset: 2px
 
 		&.current
 			color: var(--text-color)
@@ -76,5 +84,5 @@
 
 	.sl-crumb-sep
 		color: var(--hint-color)
-		opacity: 0.6
+		opacity: 0.75
 </style>

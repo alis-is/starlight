@@ -1,122 +1,138 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import ExpandingContainer from './ExpandingContainer.svelte';
 	import AngleDown from '../svg/angle-down.svelte';
-	import Button from './Button.svelte';
-	import type { Snippet } from 'svelte';
 
 	interface Props {
 		header?: Snippet;
+		headerTitle?: Snippet<[{ title?: string }]>;
+		/** @deprecated Use headerTitle. */
 		header_title?: Snippet<[{ title?: string }]>;
 		children: Snippet;
 		icon?: Snippet;
 		title?: string;
+		isOpen?: boolean;
+		onchange?: (isOpen: boolean) => void;
+		/** @deprecated Use isOpen. */
 		is_open?: boolean;
 	}
 
-	let { children, header, is_open = $bindable(false), title, header_title, icon }: Props = $props();
+	let {
+		children,
+		header,
+		is_open = $bindable(),
+		isOpen = $bindable(),
+		onchange,
+		title,
+		header_title,
+		headerTitle: titleSnippet,
+		icon
+	}: Props = $props();
+	const id = $props.id();
+	const headerTitle = $derived(titleSnippet ?? header_title);
 
+	const expanded = $derived(isOpen ?? is_open ?? false);
+	function setOpen(next: boolean) {
+		if (next === expanded) return;
+		if (isOpen === undefined && is_open !== undefined) is_open = next;
+		else isOpen = next;
+		onchange?.(next);
+	}
 	export function open() {
-		is_open = true;
+		setOpen(true);
 	}
 </script>
 
-<div class="expander-wrap">
-	<div class="expander-grid sl-card">
-		<div class="expander-header">
-			{#if header}
-				{@render header()}
+<div class="expander-wrap sl-card">
+	{#if header}
+		{@render header()}
+	{:else}
+		<button
+			class="expander-header"
+			type="button"
+			aria-controls={id}
+			aria-expanded={expanded}
+			onclick={() => setOpen(!expanded)}
+		>
+			<span class="header-content">
+				{#if headerTitle}
+					{@render headerTitle({ title })}
+				{:else}
+					{title}
+				{/if}
+			</span>
+			{#if icon}
+				{@render icon()}
 			{:else}
-				<Button onclick={() => (is_open = !is_open)}>
-					<div class="expander-header">
-						<div class="header-content" class:open={is_open}>
-							{#if header_title}
-								{@render header_title({ title })}
-							{:else}
-								{title}
-							{/if}
-						</div>
-						<div class="header-icon">
-							{#if icon}
-								{@render icon()}
-							{:else}
-								<div class="icon" class:open={is_open}>
-									<AngleDown />
-								</div>
-							{/if}
-						</div>
-					</div>
-				</Button>
+				<span class="icon" aria-hidden="true"><AngleDown /></span>
 			{/if}
+		</button>
+	{/if}
+	<ExpandingContainer isOpen={expanded}>
+		<div {id} class="expander-content">
+			{@render children()}
 		</div>
-
-		<ExpandingContainer isOpen={is_open}>
-			<div class="expander-content">
-				{@render children?.()}
-			</div>
-		</ExpandingContainer>
-	</div>
+	</ExpandingContainer>
 </div>
 
 <style lang="sass">
 .expander-wrap
-	--card-vertical-spacing: 0
-	--card-horizontal-spacing: 0
+	padding: 0
 
 .expander-header
-	--button-background-color: var(--expander-header-background-color)
-	--button-background-image: var(--expander-header-background-image)
-	--button-hover-background-color: var(--expander-header-hover-background)
+	display: flex
+	align-items: center
+	justify-content: space-between
+	gap: .75rem
+	width: 100%
+	padding: .75rem max(1rem, var(--spacing))
+	text-align: start
+	font: inherit
+	font-weight: 500
+	cursor: pointer
+	border: none
+	background-color: var(--expander-header-background-color, transparent)
+	background-image: var(--expander-header-background-image, none)
+	color: var(--text-color)
+	transition: color var(--sl-duration), background-color var(--sl-duration)
 
-.expander-grid
-	display: grid
-	grid-template-columns: 1fr
-	grid-template-rows: auto 1fr
-	grid-template-areas: "header" "content"
+	&:hover
+		background-color: var(--expander-header-hover-background, var(--box-background-color))
 
-	.expander-header
-		grid-area: header
-		cursor: pointer
-		display: grid
-		grid-template-columns: 1fr auto
-		grid-template-areas: "title icon"
-		grid-template-rows: auto
-		width: 100%
-		color: var(--text-color)
-		
-		.header-content
-			grid-area: title
-			display: flex
-			align-items: center
-			justify-content: center
-			height: 100%
-			width: 100%
-			font-size: var(--font-size)
-			font-weight: 500
-			text-transform: uppercase
+	&:enabled:active
+		background-color: var(--sl-pressed)
 
-			&.open
-				color: var(--primary-color)
+	&:focus-visible
+		outline: var(--sl-focus-ring, 2px solid var(--accent))
+		outline-offset: -3px
+		border-radius: var(--border-radius)
 
-		.header-icon
-			grid-area: icon
-			display: flex
-			justify-content: center
-			align-items: center
-			height: 100%
+	&[aria-expanded="true"]
+		color: var(--primary-color, var(--accent))
 
-			.icon
-			
-				fill: var(--text-color)
-				width: var(--font-size)
-				
-				transition: transform 0.2s ease-in-out
+		.icon
+			transform: rotate(180deg)
 
-				&.open
-					transform: scaleY(-1)
+.header-content
+	overflow-wrap: anywhere
 
+.icon
+	display: flex
+	flex: none
+	width: 1rem
+	fill: currentColor
 
+	@media (prefers-reduced-motion: no-preference)
+		transition: transform var(--expanding-container-transition-duration, calc(1.4 * var(--sl-duration, 150ms))) var(--sl-ease, ease-out)
 
-	.expander-content
-		grid-area: content
-		padding: var(--spacing)
+.expander-content
+	display: flow-root
+	padding: max(.75rem, var(--spacing)) max(1rem, var(--spacing))
+	border-top: 1px solid var(--frost-border-color)
+
+	> :global(:first-child)
+		margin-block-start: 0
+
+	> :global(:last-child)
+		margin-block-end: 0
 </style>

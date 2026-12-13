@@ -1,0 +1,32 @@
+@media (prefers-reduced-motion: no-preference) {
+	.sl-row-enter,
+	.sl-row-exit {
+		animation: sl-row-in calc(var(--sl-duration) * 1.6) ease-in-out;
+	}
+	.sl-row-exit {
+		animation-name: sl-row-out;
+	}
+}
+
+@keyframes sl-row-in {
+	from {
+		grid-template-rows: minmax(0, 0fr);
+		opacity: 0;
+		overflow: clip;
+	}
+	to {
+		grid-template-rows: minmax(0, 1fr);
+		overflow: clip;
+	}
+}
+@keyframes sl-row-out {
+	from {
+		grid-template-rows: minmax(0, 1fr);
+		overflow: clip;
+	}
+	to {
+		grid-template-rows: minmax(0, 0fr);
+		opacity: 0;
+		overflow: clip;
+	}
+}

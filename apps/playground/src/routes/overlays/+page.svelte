@@ -1,47 +1,66 @@
 <script lang="ts">
-	import { Button, AlertDialog, ConfirmDialog, PromptDialog } from '@alis-is/starlight';
+	import Showcase from '#lib/Showcase.svelte';
+	import SampleSections from '#lib/SampleSections.svelte';
+	import { onMount, tick } from 'svelte';
+	import { Button } from '@alis-is/starlight';
+	import type DialogExamples from './DialogExamples.svelte';
 
-	let alertDialog: AlertDialog;
-	let confirmDialog: ConfirmDialog;
-	let promptDialog: PromptDialog;
+	let Dialogs = $state.raw<typeof DialogExamples>();
+	let dialogs = $state.raw<ReturnType<typeof DialogExamples>>();
 	let dialogResult = $state('');
+	let pending = $state('');
+	let ready = $state(false);
+	onMount(() => {
+		ready = true;
+	});
 
-	async function doAlert() {
-		await alertDialog.alert({ title: 'Hello', message: 'This is an alert dialog.' });
-		dialogResult = 'alert closed';
-	}
-	async function doConfirm() {
-		try {
-			await confirmDialog.request_confirmation({ title: 'Delete?', message: 'Are you sure?' });
-			dialogResult = 'confirmed';
-		} catch {
-			dialogResult = 'cancelled';
+	async function open(name: string) {
+		if (pending) return;
+		if (!Dialogs && !import.meta.env.SSR) {
+			pending = name;
+			try {
+				Dialogs = (await import('./DialogExamples.svelte')).default;
+				await tick();
+			} catch {
+				dialogResult = 'Could not load dialogs. Try again.';
+				return;
+			} finally {
+				pending = '';
+			}
 		}
-	}
-	async function doPrompt() {
-		try {
-			const value = await promptDialog.prompt<string>({ title: 'Your name?', value: '' });
-			dialogResult = `prompt: ${value}`;
-		} catch {
-			dialogResult = 'prompt cancelled';
-		}
+		await dialogs?.show(name);
 	}
 </script>
 
 <div class="demo-page">
 	<h1>Overlays</h1>
-
-	<section data-testid="section-dialogs">
-		<h2>Dialogs</h2>
-		<div class="row">
-			<Button label="Alert" onclick={doAlert} />
-			<Button label="Confirm" onclick={doConfirm} />
-			<Button label="Prompt" onclick={doPrompt} />
+	<Showcase
+		id="dialogs"
+		title="Dialogs"
+		names={[
+			'AlertDialog',
+			'ConfirmDialog',
+			'PromptDialog',
+			'SelectDialog',
+			'FileDialog',
+			'CustomDialog'
+		]}
+	>
+		<div class="row" inert={!ready} aria-hidden={!ready}>
+			{#each ['Alert', 'Confirm', 'Prompt', 'Select', 'File', 'Custom', 'Async'] as name (name)}
+				<Button
+					variant="secondary"
+					label={name}
+					aria-busy={pending === name}
+					onclick={() => open(name)}
+				/>
+			{/each}
 		</div>
-		<p class="result">result: <span data-testid="dialog-result">{dialogResult}</span></p>
-	</section>
+		<p class="result" aria-live="polite">
+			Result · <span data-testid="dialog-result">{pending ? 'Loading…' : dialogResult || '—'}</span>
+		</p>
+	</Showcase>
+	<SampleSections names={['ProgressDialog', 'Overlay', 'GuardedDialog', 'Drawer']} />
 </div>
 
-<AlertDialog bind:this={alertDialog} />
-<ConfirmDialog bind:this={confirmDialog} />
-<PromptDialog bind:this={promptDialog} />
+{#if Dialogs}<Dialogs bind:this={dialogs} bind:dialogResult />{/if}
