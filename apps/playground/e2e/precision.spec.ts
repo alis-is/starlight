@@ -90,6 +90,31 @@ test('action styles, field outlines and icon alignment hold across the four pale
 	}
 });
 
+test('pickers mark the focused endpoint only when editing a range', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	for (const example of [
+		'TimePicker',
+		'DateTimePicker',
+		'DatePicker',
+		'TimeRangePicker',
+		'DateRangePicker'
+	]) {
+		await visit(page, '/examples?preview=1&example=' + example);
+		const picker = page.getByTestId('preview').locator('.sl-picker').first();
+		const inputs = picker.getByRole('textbox');
+		const first = inputs.first();
+		await first.focus();
+		await expect(picker, example).not.toHaveCSS('box-shadow', 'none');
+		if (example.includes('Range')) {
+			await expect(first).not.toHaveCSS('box-shadow', 'none');
+			await first.press('Tab');
+			await expect(inputs.nth(1)).toBeFocused();
+			await expect(inputs.nth(1)).not.toHaveCSS('box-shadow', 'none');
+		}
+		await expect(first, example).toHaveCSS('box-shadow', 'none');
+	}
+});
+
 test('navigation, drawers and their menus keep solid surfaces', async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await visit(page, '/examples?example=Drawer');

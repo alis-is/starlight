@@ -148,7 +148,4 @@
 .time-text
 	flex: 1 1 0
 	font-variant-numeric: tabular-nums
-
-	&:focus-visible
-		box-shadow: 0 1px var(--input-focus-color, var(--accent))
 </style>

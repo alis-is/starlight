@@ -1,3 +1,13 @@
+/* The outer ring covers the picker. Only ranges need to mark the active endpoint. */
+.sl-picker[role='group'] input:focus-visible,
+.sl-picker [role='group'] input:focus-visible {
+	box-shadow: 0 1px var(--input-focus-color, var(--accent));
+
+	@media (forced-colors: active) {
+		outline: 1px solid Highlight;
+	}
+}
+
 .sl-picker-actions {
 	display: flex;
 	flex-wrap: wrap;

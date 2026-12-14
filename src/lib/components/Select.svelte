@@ -383,10 +383,7 @@
 	background: transparent
 	color: inherit
 	font: inherit
-
-	&:focus-visible
-		outline: var(--sl-focus-ring)
-		outline-offset: -2px
+	outline: none
 
 .selection-chips
 	display: flex

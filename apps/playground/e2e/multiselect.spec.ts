@@ -48,6 +48,7 @@ test('searchable multiselect groups results and keeps the popup open when toggle
 
 	await search.press('Tab');
 	await expect(removeFigma).toBeFocused();
+	await expect(removeFigma).toHaveCSS('outline-style', 'solid');
 	await expect(trigger).toHaveAttribute('aria-expanded', 'false');
 	await removeFigma.press('Backspace');
 	await expect(removeFigma).toHaveCount(0);
@@ -55,6 +56,11 @@ test('searchable multiselect groups results and keeps the popup open when toggle
 	await removePenpot.press('Enter');
 	await expect(trigger).toHaveAccessibleName('Tools Choose tools');
 	await expect(trigger).toBeFocused();
+	await expect(trigger).toHaveCSS('outline-style', 'none');
+	await expect(page.locator('.sl-control').filter({ has: trigger })).not.toHaveCSS(
+		'box-shadow',
+		'none'
+	);
 });
 
 test('multiselect without search supports focused options and reduced motion', async ({ page }) => {

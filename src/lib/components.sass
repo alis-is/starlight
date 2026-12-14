@@ -13,10 +13,10 @@
 
 .sl-field-label, .sl-field-hint
 	display: block
-	line-height: 1.4
 	overflow-wrap: anywhere
 
 .sl-field-label
+	line-height: 1.4
 	margin-bottom: var(--spacing-f2)
 	color: var(--input-label-color, var(--text-color))
 	font-size: var(--input-label-font-size, calc(var(--font-size) * .8125))
@@ -32,10 +32,11 @@
 		transition: color var(--sl-duration)
 
 .sl-field-hint
-	padding-top: var(--input-hint-vertical-spacing, .3125rem)
+	padding-top: var(--input-hint-vertical-spacing, .4375rem)
 	padding-inline: var(--input-hint-horizontal-spacing, var(--input-horizontal-spacing))
 	color: var(--input-hint-color, var(--hint-color))
 	font-size: var(--input-hint-font-size)
+	line-height: 1.5
 
 	&.invalid
 		color: color-mix(in srgb, var(--error-color) 75%, var(--text-color))
@@ -45,7 +46,7 @@
 	width: 100%
 	min-width: 0
 	padding: var(--input-vertical-spacing) var(--input-horizontal-spacing)
-	border: 1px solid var(--input-border-color)
+	border: 1px solid color-mix(in srgb, var(--input-border-color) 92%, var(--input-background-color))
 	border-radius: var(--input-border-radius)
 	background-color: var(--input-background-color)
 	background-image: var(--input-background-image)
