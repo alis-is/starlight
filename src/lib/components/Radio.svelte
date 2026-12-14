@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../internal/choice-colors.css';
 	import { getContext, onMount } from 'svelte';
 	import type { HTMLInputAttributes } from 'svelte/elements';
 	import { onFormReset } from '../internal/form-reset.ts';

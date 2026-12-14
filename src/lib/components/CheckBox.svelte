@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../internal/choice-colors.css';
 	import '../internal/checkbox.css';
 	import { untrack } from 'svelte';
 	import type { HTMLInputAttributes } from 'svelte/elements';

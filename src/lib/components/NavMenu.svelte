@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../internal/tooltip-colors.css';
 	import { getLocale } from '../internal/locale.ts';
 	import type { NavMenuItemType } from '../types.ts';
 	import NavMenuItem from './NavMenuItem.svelte';
@@ -204,7 +205,6 @@
 	overflow-x: hidden
 	padding: var(--nav-menu-spacing, var(--spacing-f2))
 	background-color: var(--nav-menu-background-color, var(--card-background-color))
-	backdrop-filter: var(--blur-filter)
 	border-radius: var(--nav-menu-border-radius, var(--border-radius))
 	border-top-left-radius: var(--nav-menu-border-radius-tl, var(--border-radius))
 	border-bottom-left-radius: var(--nav-menu-border-radius-bl, var(--border-radius))

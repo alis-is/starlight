@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../internal/card.css';
 	import { getContext, setContext, untrack, type Snippet } from 'svelte';
 	import Button from '../components/Button.svelte';
 	import { getLocale } from '../internal/locale.ts';
@@ -281,7 +282,6 @@ dialog
 	&::backdrop
 		background-color: var(--dialog-background-color, #0008)
 		background-image: var(--dialog-background-image, none)
-		backdrop-filter: var(--dialog-backdrop-filter, var(--blur-filter))
 		opacity: 0
 		transition: inherit
 
@@ -340,9 +340,6 @@ dialog[data-placement="end"] .content
 
 	&[open]
 		display: block
-
-	&::backdrop
-		backdrop-filter: none
 
 .guard-panel
 	--_dialog-gap: 1.125rem

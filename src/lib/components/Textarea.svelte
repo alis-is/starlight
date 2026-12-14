@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../internal/input.css';
 	import '../internal/autofill.css';
 	import { untrack } from 'svelte';
 	import type { HTMLTextareaAttributes } from 'svelte/elements';

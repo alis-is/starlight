@@ -1,4 +1,5 @@
 <script lang="ts">
+	import './choice-colors.css';
 	import './checkbox.css';
 
 	let {

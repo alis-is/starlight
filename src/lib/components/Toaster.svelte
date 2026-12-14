@@ -203,7 +203,6 @@
 		pointer-events: auto
 		border-radius: var(--border-radius)
 		background: var(--menu-background-color)
-		backdrop-filter: var(--blur-filter)
 		box-shadow: var(--menu-box-shadow, 0 8px 24px rgba(0, 0, 0, 0.25))
 		touch-action: pan-y pinch-zoom
 		translate: var(--toast-swipe, none)

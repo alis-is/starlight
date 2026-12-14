@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../internal/input.css';
 	import { tick, untrack } from 'svelte';
 	import { isCompositionKey } from '../internal/composition.ts';
 	import { syncFormReset } from '../internal/form-reset.ts';

@@ -31,18 +31,14 @@ export function fieldName(control: ValidatableControl, fields: Iterable<Register
 }
 
 export function valuesOf(data: FormData): FormValues {
-	const entries = new Map<string, FormDataEntryValue[]>();
+	const values: Record<string, FormDataEntryValue | FormDataEntryValue[]> = Object.create(null);
 	for (const [name, value] of data) {
-		const existing = entries.get(name);
-		if (existing) existing.push(value);
-		else entries.set(name, [value]);
+		const previous = values[name];
+		if (previous === undefined) values[name] = value;
+		else if (Array.isArray(previous)) previous.push(value);
+		else values[name] = [previous, value];
 	}
-	return Object.assign(
-		Object.create(null),
-		Object.fromEntries(
-			[...entries].map(([name, values]) => [name, values.length === 1 ? values[0] : values])
-		)
-	);
+	return values;
 }
 
 function sameEntry(left: FormDataEntryValue, right: FormDataEntryValue) {
@@ -71,11 +67,14 @@ function sameValue(left: FormValue | undefined, right: FormValue | undefined) {
 }
 
 export function changedFields(before: FormValues, after: FormValues) {
-	return new Set(
-		[...Object.keys(before), ...Object.keys(after)].filter(
-			(name) => !sameValue(before[name], after[name])
-		)
-	);
+	const changed = new Set<string>();
+	for (const name in before) {
+		if (!sameValue(before[name], after[name])) changed.add(name);
+	}
+	for (const name in after) {
+		if (!(name in before)) changed.add(name);
+	}
+	return changed;
 }
 
 export function activeFieldNames(

@@ -1,0 +1,16 @@
+:where(:root) {
+	--checkbox-box-size: 1.125rem;
+	--checkbox-background-color: #ffffff0f;
+	--toggle-background-color: var(--input-border-color);
+	--toggle-knob-color: #ffffff;
+	--toggle-size: 1.25rem;
+}
+:where(:root.light, :root.candy) {
+	--checkbox-background-color: #ffffff;
+}
+:where(:root.black) {
+	--checkbox-background-color: #ffffff12;
+}
+:where(:root, [data-sl-density]) {
+	--checkbox-label-padding-left: var(--spacing-f2);
+}

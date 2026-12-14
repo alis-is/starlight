@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../internal/input.css';
 	import { untrack, type Snippet } from 'svelte';
 	import AngleDownIcon from '../icons/angle-down.svelte';
 	import { syncFormReset, syncValueDefault } from '../internal/form-reset.ts';

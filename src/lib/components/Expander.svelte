@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../internal/card.css';
 	import type { Snippet } from 'svelte';
 	import ExpandingContainer from './ExpandingContainer.svelte';
 	import AngleDown from '../svg/angle-down.svelte';

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../internal/input.css';
 	import '../internal/autofill.css';
 	import '../internal/input-rows.css';
 	import { untrack } from 'svelte';

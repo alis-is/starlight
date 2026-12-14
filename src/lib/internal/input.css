@@ -1,0 +1,22 @@
+.sl-control.sl-input {
+	display: flex;
+	align-items: center;
+	padding: 0;
+}
+
+.sl-input .sl-field-content {
+	padding: var(--input-vertical-spacing) var(--input-horizontal-spacing);
+	cursor: text;
+}
+
+.sl-control.sl-input input,
+.sl-control.sl-input textarea {
+	min-width: 0;
+	padding: 0;
+	border: none;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	outline: none;
+	caret-color: var(--input-focus-color, var(--accent));
+}

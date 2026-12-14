@@ -411,7 +411,7 @@ header
 	flex-wrap: wrap
 	gap: .85rem 2rem
 	padding: 1.15rem clamp(1rem, 3vw, 1.6rem)
-	background: linear-gradient(110deg, var(--accent-soft), transparent 80%)
+	background: var(--accent-soft)
 	border-bottom: 1px solid var(--frost-border-color)
 
 	> div

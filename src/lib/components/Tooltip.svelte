@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../internal/tooltip-colors.css';
 	import type { Snippet } from 'svelte';
 
 	import {

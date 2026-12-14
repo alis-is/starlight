@@ -1,0 +1,5 @@
+/* Adjacent page content also uses the rail width. */
+:where(:root) {
+	--nav-menu-size: 49px;
+	--nav-menu-item-height: var(--nav-menu-size);
+}

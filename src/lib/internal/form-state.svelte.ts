@@ -1,5 +1,5 @@
 import { tick, untrack } from 'svelte';
-import { SvelteMap, SvelteSet } from 'svelte/reactivity';
+import { SvelteSet } from 'svelte/reactivity';
 import type {
 	AsyncFormValidator,
 	FormContext,
@@ -36,7 +36,9 @@ function entries(errors: FormErrors | null | void) {
 }
 
 function errorRecord(errors: Iterable<readonly [string, string]> = []) {
-	return Object.assign(Object.create(null), Object.fromEntries(errors)) as FormErrors;
+	const record: Record<string, string> = Object.create(null);
+	for (const [name, error] of errors) record[name] = error;
+	return record;
 }
 
 function without(errors: FormErrors, names: ReadonlySet<string>) {
@@ -58,11 +60,14 @@ function wait(ms: number, signal: AbortSignal) {
 
 export function createForm(options: () => FormOptions) {
 	let element: HTMLFormElement | undefined;
+	// Registration is observed in place. All other sets are private event batches or
+	// immutable snapshots, published by replacing the corresponding raw state.
 	const fields = new SvelteSet<RegisteredField>();
+	/* eslint-disable svelte/prefer-svelte-reactivity -- Temporary collections and snapshots. */
 	let baseline: FormValues = Object.create(null);
 	let values = $state.raw<FormValues>(baseline);
-	let dirtyFields = $state.raw<ReadonlySet<string>>(new SvelteSet());
-	let touchedFields = $state.raw<ReadonlySet<string>>(new SvelteSet());
+	let dirtyFields = $state.raw<ReadonlySet<string>>(new Set());
+	let touchedFields = $state.raw<ReadonlySet<string>>(new Set());
 	let syncErrors = $state.raw<FormErrors>(errorRecord());
 	let asyncErrors = $state.raw<FormErrors>(errorRecord());
 	let externalErrors = untrack(() => options().serverErrors);
@@ -71,7 +76,7 @@ export function createForm(options: () => FormOptions) {
 	let message = $state('');
 	let validationMessage = $state('');
 	let unnamedMessage = $state('');
-	let pendingFields = $state.raw<ReadonlySet<string>>(new SvelteSet());
+	let pendingFields = $state.raw<ReadonlySet<string>>(new Set());
 	let validating = $state(false);
 	let submitting = $state(false);
 	let validation: AbortController | undefined;
@@ -81,7 +86,7 @@ export function createForm(options: () => FormOptions) {
 	let resetTimer: ReturnType<typeof setTimeout> | undefined;
 	let passThrough = false;
 	let interacted = false;
-	const editedFields = new SvelteSet<string>();
+	const editedFields = new Set<string>();
 
 	const errors = $derived(
 		errorRecord([
@@ -91,9 +96,12 @@ export function createForm(options: () => FormOptions) {
 			...entries(submissionErrors)
 		])
 	);
-	const summary = $derived(
-		entries(errors).filter(([name]) => ![...fields].some((field) => field.name === name))
-	);
+	const summary = $derived.by(() => {
+		const messages = entries(errors);
+		if (!messages.length) return messages;
+		const registered = new Set(Array.from(fields, (field) => field.name));
+		return messages.filter(([name]) => !registered.has(name));
+	});
 
 	function register(field: RegisteredField) {
 		fields.add(field);
@@ -111,7 +119,7 @@ export function createForm(options: () => FormOptions) {
 	function finishValidation() {
 		validation = undefined;
 		validating = false;
-		pendingFields = new SvelteSet();
+		if (pendingFields.size) pendingFields = new Set();
 	}
 
 	function stopValidation() {
@@ -134,11 +142,12 @@ export function createForm(options: () => FormOptions) {
 		return changed;
 	}
 
-	async function runValidation(all: boolean, immediate: boolean, submittedValues?: FormValues) {
+	async function runValidation(all: boolean, submittedValues?: FormValues) {
 		const form = element;
 		if (!form) return false;
 		stopValidation();
-		refresh(form);
+		// Interactive validation runs immediately after the edit batch refreshed the values.
+		if (all) refresh(form);
 		const current = new AbortController();
 		validation = current;
 		const { signal } = current;
@@ -146,10 +155,10 @@ export function createForm(options: () => FormOptions) {
 		const snapshot = submittedValues ?? values;
 		const controls = controlsOf(form);
 		const active = activeFieldNames(controls, fields);
-		if (all) touchedFields = new SvelteSet([...touchedFields, ...active, ...Object.keys(values)]);
+		if (all) touchedFields = new Set([...touchedFields, ...active, ...Object.keys(values)]);
 		const include = (name: string) =>
 			all || touchedFields.has(name) || (validateOn === 'input' && editedFields.has(name));
-		const sync = new SvelteMap<string, string>();
+		const sync = errorRecord();
 		unnamed = undefined;
 		unnamedMessage = '';
 		validationMessage = '';
@@ -157,30 +166,30 @@ export function createForm(options: () => FormOptions) {
 			for (const control of controls) {
 				if (!control.willValidate || control.validity.valid) continue;
 				const name = fieldName(control, fields);
-				if (name && include(name) && !sync.has(name)) sync.set(name, control.validationMessage);
+				if (name && include(name) && !(name in sync)) sync[name] = control.validationMessage;
 				if (!name && all) unnamed ??= control;
 			}
 			for (const [name, error] of entries(validate?.(snapshot))) {
-				if (include(name)) sync.set(name, error);
+				if (include(name)) sync[name] = error;
 			}
 			for (const field of fields) {
 				if (!active.has(field.name) || !include(field.name)) continue;
 				const error = field.validate?.(snapshot[field.name], snapshot);
-				if (error) sync.set(field.name, error);
+				if (error) sync[field.name] = error;
 			}
 			unnamedMessage = unnamed?.validationMessage ?? '';
-			syncErrors = errorRecord(sync);
+			syncErrors = sync;
 			const asyncFields = [...fields].flatMap((field) => {
 				const { name, validateAsync: validate } = field;
-				return validate && active.has(name) && include(name) && !sync.has(name)
+				return validate && active.has(name) && include(name) && !(name in sync)
 					? [{ field, name, validate }]
 					: [];
 			});
-			const canValidateForm = validateAsync && !sync.size && !unnamed;
+			const canValidateForm = validateAsync && !Object.keys(sync).length && !unnamed;
 			if (asyncFields.length || canValidateForm) {
 				validating = true;
-				pendingFields = new SvelteSet(asyncFields.map((field) => field.name));
-				await wait(immediate ? 0 : Math.max(0, debounce), signal);
+				pendingFields = new Set(asyncFields.map((field) => field.name));
+				await wait(all ? 0 : Math.max(0, debounce), signal);
 				if (signal.aborted) return false;
 				const [formErrors, fieldErrors] = await Promise.all([
 					canValidateForm ? validateAsync(snapshot, signal) : undefined,
@@ -193,18 +202,18 @@ export function createForm(options: () => FormOptions) {
 					)
 				]);
 				if (signal.aborted) return false;
-				const result = new SvelteMap(entries(formErrors).filter(([name]) => include(name)));
+				const result = errorRecord(entries(formErrors).filter(([name]) => include(name)));
 				for (const { field, name, error } of fieldErrors) {
-					if (error && fields.has(field) && field.name === name) result.set(name, error);
+					if (error && fields.has(field) && field.name === name) result[name] = error;
 				}
-				asyncErrors = errorRecord(result);
+				asyncErrors = result;
 			} else {
 				asyncErrors = errorRecord();
 			}
 		} catch {
 			if (signal.aborted) return false;
 			current.abort();
-			syncErrors = errorRecord(sync);
+			syncErrors = sync;
 			asyncErrors = errorRecord();
 			validationMessage = text('Validation could not be completed. Try again.');
 		} finally {
@@ -213,8 +222,8 @@ export function createForm(options: () => FormOptions) {
 		return !Object.keys(errors).length && !unnamed && !validationMessage;
 	}
 
-	const edits = new SvelteSet<string>();
-	const blurs = new SvelteSet<string>();
+	let edits = new Set<string>();
+	let blurs = new Set<string>();
 	let activityQueued = false;
 
 	function queueActivity(name: string, touched: boolean) {
@@ -226,16 +235,16 @@ export function createForm(options: () => FormOptions) {
 		void tick().then(() => {
 			activityQueued = false;
 			const form = element;
-			const changedByEvent = new SvelteSet(edits);
-			const blurred = new SvelteSet(blurs);
-			edits.clear();
-			blurs.clear();
+			const changedByEvent = edits;
+			const blurred = blurs;
+			if (edits.size) edits = new Set();
+			if (blurs.size) blurs = new Set();
 			if (!form || resetTimer !== undefined) return;
 			const changed = refresh(form);
 			const { validateOn } = options();
 			for (const name of changedByEvent) if (name) editedFields.add(name);
 			if (blurred.size)
-				touchedFields = new SvelteSet([...touchedFields, ...[...blurred].filter(Boolean)]);
+				touchedFields = new Set([...touchedFields, ...[...blurred].filter(Boolean)]);
 			if (checkingSubmission && changed.size) {
 				stopValidation();
 				submission?.abort();
@@ -249,7 +258,7 @@ export function createForm(options: () => FormOptions) {
 				return;
 			}
 			if (blurred.size || (changedByEvent.size && (validateOn === 'input' || touchedFields.size))) {
-				void runValidation(false, false);
+				void runValidation(false);
 			}
 		});
 	}
@@ -282,7 +291,7 @@ export function createForm(options: () => FormOptions) {
 		get submitting() {
 			return submitting;
 		},
-		validate: () => runValidation(true, true),
+		validate: () => runValidation(true),
 		reset() {
 			if (element) HTMLFormElement.prototype.reset.call(element);
 		}
@@ -357,8 +366,8 @@ export function createForm(options: () => FormOptions) {
 				submission = undefined;
 				checkingSubmission = false;
 				submitting = false;
-				touchedFields = new SvelteSet();
-				dirtyFields = new SvelteSet();
+				touchedFields = new Set();
+				dirtyFields = new Set();
 				editedFields.clear();
 				syncErrors = asyncErrors = suppliedErrors = submissionErrors = errorRecord();
 				message = validationMessage = unnamedMessage = '';
@@ -388,8 +397,7 @@ export function createForm(options: () => FormOptions) {
 			await tick();
 			if (signal.aborted) return;
 			const target =
-				firstInvalidControl(form, fields, new SvelteSet(Object.keys(errors)), unnamed) ??
-				summaryElement;
+				firstInvalidControl(form, fields, new Set(Object.keys(errors)), unnamed) ?? summaryElement;
 			target.focus({ preventScroll: true });
 			target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 		};
@@ -404,7 +412,7 @@ export function createForm(options: () => FormOptions) {
 			submitting = true;
 			await tick();
 			if (signal.aborted || changedFields(snapshot, valuesOf(new FormData(form))).size) return;
-			const valid = skip || (await runValidation(true, true, submittedValues));
+			const valid = skip || (await runValidation(true, submittedValues));
 			if (signal.aborted) return;
 			checkingSubmission = false;
 			if (changedFields(snapshot, valuesOf(new FormData(form))).size) return;
@@ -449,6 +457,7 @@ export function createForm(options: () => FormOptions) {
 		}
 	}
 
+	/* eslint-enable svelte/prefer-svelte-reactivity */
 	return {
 		context,
 		state,

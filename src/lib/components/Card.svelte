@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../internal/card.css';
 	import type { Snippet } from 'svelte';
 
 	interface Props {

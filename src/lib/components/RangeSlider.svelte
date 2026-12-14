@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../internal/track-colors.css';
 	import { numberFormat } from '../internal/intl.ts';
 	import { untrack } from 'svelte';
 	import FieldMessage from '../internal/FieldMessage.svelte';

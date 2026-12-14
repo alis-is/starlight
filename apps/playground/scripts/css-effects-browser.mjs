@@ -1,5 +1,5 @@
 // Keep this function self-contained. Playwright serializes it into the browser.
-export function inspectCssEffects({ parts, variables, scope = 'root' }) {
+export function inspectCssEffects({ parts, variables, scope = 'root', pressTarget = false }) {
 	const root = document.documentElement;
 	const canvas =
 		document.querySelector('[data-css-fixture]') ??
@@ -116,9 +116,8 @@ export function inspectCssEffects({ parts, variables, scope = 'root' }) {
 			)
 		)
 			return ['rgb(33 109 173)', 'rgb(171 43 112)'];
-		if (name.endsWith('-image'))
+		if (name.endsWith('-image') || name.startsWith('--accent-gradient'))
 			return ['linear-gradient(red, blue)', 'linear-gradient(green, gold)'];
-		if (name.endsWith('-filter')) return ['blur(2px)', 'blur(3px)'];
 		if (name.endsWith('-shadow') || name.startsWith('--sl-elevation'))
 			return ['0 0 3px red', '0 0 5px blue'];
 		if (name.endsWith('-position')) return ['12% 34%', '56% 78%'];
@@ -160,6 +159,18 @@ export function inspectCssEffects({ parts, variables, scope = 'root' }) {
 		return ['13px', '19px'];
 	}
 
+	if (pressTarget) {
+		for (const { selector, references } of consumers) {
+			if (!references.includes('--sl-pressed')) continue;
+			for (const { node } of matched(selector.replaceAll(':active', ''))) {
+				const { x, y, width, height } = node.getBoundingClientRect();
+				const point = [x + width / 2, y + height / 2];
+				if (node.contains(document.elementFromPoint(...point))) return point;
+			}
+		}
+		return null;
+	}
+
 	const results = {};
 	const styleProbe = document.createElement('div').style;
 	const longhands = new Map();
@@ -178,6 +189,18 @@ export function inspectCssEffects({ parts, variables, scope = 'root' }) {
 	}
 	for (const { name, properties } of variables) {
 		const targets = [];
+		// Keyframes have no selectors. Read the paused entry transform on the toast itself.
+		if (name === '--toast-enter-y' && sources.has('components/Toaster.svelte')) {
+			const selector = '.sl-toast';
+			for (const { node } of matched(selector)) {
+				targets.push({
+					node,
+					source: 'components/Toaster.svelte',
+					selector,
+					property: 'transform'
+				});
+			}
+		}
 		// CSSOM cannot serialize the ring's border shorthand after border-top-color
 		// overrides one of its longhands. Inspect an unaffected edge directly.
 		if (name === '--spinner-track-color' && sources.has('components/Spinner.svelte')) {

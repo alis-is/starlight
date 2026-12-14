@@ -1,0 +1,16 @@
+:where(:root) {
+	--tooltip-background-color: #edf0f5;
+	--tooltip-text-color: #171a20;
+}
+:where(:root.light) {
+	--tooltip-background-color: #1b2432;
+	--tooltip-text-color: #ffffff;
+}
+:where(:root.black) {
+	--tooltip-background-color: #ffffff;
+	--tooltip-text-color: #000000;
+}
+:where(:root.candy) {
+	--tooltip-background-color: #342b3c;
+	--tooltip-text-color: #ffffff;
+}

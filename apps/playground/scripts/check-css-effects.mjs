@@ -121,6 +121,11 @@ try {
 					await client.send('Emulation.setTouchEmulationEnabled', { enabled: true });
 				}
 				await openExample(page, base, example, name !== 'Button');
+				if (name === 'Toaster') {
+					await page.addStyleTag({
+						content: '.sl-toast { animation-play-state: paused !important }'
+					});
+				}
 				if (fixture) {
 					const url = new URL('src/lib/testing/css-effects-fixture.ts', base.replace(/\/?$/, '/'));
 					await page.evaluate(
@@ -150,8 +155,43 @@ try {
 					for (const [variable, evidence] of Object.entries(results)) {
 						observed[variable] = { example, viewport, state, ...evidence };
 					}
+					if (
+						state === 'pointer press' ||
+						observed['--sl-pressed'] ||
+						!pending.some(({ name }) => name === '--sl-pressed')
+					)
+						return;
+					const point = await page.evaluate(inspectCssEffects, {
+						parts: entry.parts,
+						pressTarget: true
+					});
+					if (!point) return;
+					await page.mouse.move(...point);
+					await page.mouse.down();
+					try {
+						await inspect('pointer press');
+					} finally {
+						// Release outside the control to avoid activating the action.
+						await page.mouse.move(0, 0);
+						await page.mouse.up();
+					}
 				}
 				await inspect(fixture ? 'additional public props' : 'default');
+				if (
+					!fixture &&
+					entry.parts.includes('internal/FieldMessage.svelte') &&
+					!observed['--sl-ease']
+				) {
+					// Hold the transient message state while probing its animation shorthand.
+					const message = page
+						.getByTestId('preview')
+						.locator('[aria-live="polite"]:has(> .sl-field-hint)')
+						.first();
+					if (await message.count()) {
+						await message.evaluate((node) => node.classList.add('changing'));
+						await inspect('field message change');
+					}
+				}
 				if (!fixture) await exerciseExample(page, example, inspect);
 				else if (group) {
 					const { exerciseCases } = await import('./' + group + '-cases.mjs');
@@ -184,7 +224,9 @@ try {
 					await inspect('invalid cell editor');
 				}
 				if (fixture && name === 'Icon') {
-					await page.locator('[data-css-fixture] button').focus();
+					const button = page.locator('[data-css-fixture] button');
+					await button.evaluate((node) => node.style.setProperty('--icon-size', '24px'));
+					await button.focus();
 					await page.keyboard.press('Shift');
 					await inspect('interactive icon focus');
 				}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../internal/nav-size.css';
 	import '../internal/svg-icon.css';
 	import type { Icon } from '../types.ts';
 	import type { Snippet } from 'svelte';

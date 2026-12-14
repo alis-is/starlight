@@ -50,7 +50,6 @@ const cardOverrides: Readonly<Record<string, readonly string[]>> = {
 		'background-image',
 		'background-position',
 		'background-size',
-		'backdrop-filter',
 		'padding',
 		'border',
 		'box-shadow',
@@ -281,6 +280,7 @@ function cssVariables(
 	// SplitButton renders a plain list of actions without Menu's search control.
 	if (split) markup = markup.replace('sl-control menu-search', 'menu-search');
 	const cardParts = parts.filter((part) => {
+		if (part.endsWith('.css')) return false;
 		if (part === 'dialogs/Overlay.svelte') {
 			// The overlay's own Card is part of the dirty-state confirmation.
 			return canGuard;
@@ -324,7 +324,7 @@ function cssVariables(
 				styles.get(part)!,
 				markup,
 				part === 'internal/DialogPanel.svelte' ? dialogKind : undefined,
-				undefined,
+				cardProperties,
 				excludedClasses(part)
 			)
 		),
@@ -478,16 +478,24 @@ export async function collectCssReference(
 		syntax: 'indented',
 		loadPaths: [root]
 	});
+	const styles = new Map<string, Rule[]>();
+	const themeRules = rules(css);
+	for (const [path, source] of sources) {
+		const sheet = rules(styleOf(source, path));
+		// Root stylesheets provide inherited defaults. Their declarations
+		// can't be edited locally on the rendered component.
+		if (path.endsWith('.css') && source.includes(':root')) {
+			themeRules.push(...sheet);
+			styles.set(path, []);
+		} else styles.set(path, sheet);
+	}
 	const defaults = new Map<string, Set<string>>();
-	for (const { property, value } of declarations(rules(css))) {
+	for (const { property, value } of declarations(themeRules)) {
 		if (!property.startsWith('--')) continue;
 		if (!defaults.has(property)) defaults.set(property, new Set());
 		defaults.get(property)!.add(value);
 	}
 
-	const styles = new Map(
-		Array.from(sources, ([path, source]) => [path, rules(styleOf(source, path))])
-	);
 	const sharedRules = [
 		...rules(compileString(shared, { syntax: 'indented' }).css),
 		...rules(css).filter(

@@ -1,0 +1,12 @@
+:where(:root) {
+	--progress-bar-background-color: #ffffff1a;
+}
+:where(:root.light) {
+	--progress-bar-background-color: #e6e9ef;
+}
+:where(:root.black) {
+	--progress-bar-background-color: #ffffff24;
+}
+:where(:root.candy) {
+	--progress-bar-background-color: #ebe6ee;
+}

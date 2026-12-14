@@ -20,7 +20,6 @@ $themes: light black candy !default
 	--button-vertical-spacing: .625em
 	--input-vertical-spacing: .4375rem
 	--input-horizontal-spacing: .75rem
-	--checkbox-label-padding-left: var(--spacing-f2)
 
 :where([data-sl-density="compact"])
 	--sl-control-height: 2rem
@@ -50,20 +49,9 @@ $themes: light black candy !default
 	// common
 	--common-line-height: 1.5rem
 
-	// The navigation rail width also positions adjacent page content.
-	--nav-menu-size: 49px
-	--nav-menu-item-height: var(--nav-menu-size)
-
 	// input
 	--input-border-radius: var(--border-radius)
 	--input-hint-font-size: calc(var(--font-size) * .8)
-
-	// checkbox
-	--checkbox-box-size: 1.125rem
-
-	// toggle
-	--toggle-size: 1.25rem
-
 
 	// ---------------------------------------------------------------
 	// Theme colors and interaction timing.
@@ -84,10 +72,9 @@ $themes: light black candy !default
 	--success-color: #22c55e
 	--warning-color: #f59e0b
 
-	// Surface images and blur are optional theme overrides.
+	// Optional surface images.
 	--page-background-image: none
 	--card-background-image: none
-	--blur-filter: none
 
 	// button → accent
 	--button-background-color: var(--accent-strong)

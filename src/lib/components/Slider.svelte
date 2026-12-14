@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../internal/track-colors.css';
 	import { untrack } from 'svelte';
 	import { syncFormReset, syncValueDefault } from '../internal/form-reset.ts';
 

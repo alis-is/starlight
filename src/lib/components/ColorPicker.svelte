@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../internal/input.css';
 	import { untrack } from 'svelte';
 	import Chevron from '../la/icons/chevron-down-solid.svelte';
 	import FieldMessage from '../internal/FieldMessage.svelte';

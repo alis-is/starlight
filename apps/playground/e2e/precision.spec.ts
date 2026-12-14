@@ -71,7 +71,9 @@ test('action styles, field outlines and icon alignment hold across the four pale
 			expect(hover.fill).not.toBe(idle.fill);
 			expect(hover.text, theme).toBeGreaterThanOrEqual(4.5);
 			await page.mouse.down();
-			expect((await colors(action)).shadow).not.toBe(hover.shadow);
+			const pressed = await colors(action);
+			expect(pressed.fill).not.toBe(hover.fill);
+			expect(pressed.shadow).toBe(hover.shadow);
 			await page.mouse.up();
 		}
 		const offset = await icon.evaluate((button) => {
@@ -85,6 +87,26 @@ test('action styles, field outlines and icon alignment hold across the four pale
 			);
 		});
 		expect(offset).toBeLessThanOrEqual(1);
+	}
+});
+
+test('navigation, drawers and their menus keep solid surfaces', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await visit(page, '/examples?example=Drawer');
+	const rail = page.locator('nav.menu-layout').first();
+	await page.getByTestId('preview').getByRole('button', { name: 'Open filters' }).press('Enter');
+	const drawer = page.getByRole('dialog', { name: 'Observation filters' });
+	await drawer.getByRole('button', { name: /^Region/ }).press('Enter');
+	for (const theme of THEMES) {
+		await page.evaluate((name) => (document.documentElement.className = name), theme);
+		for (const panel of [
+			rail,
+			drawer.locator('.sl-drawer'),
+			drawer.locator('.menu-popover.open')
+		]) {
+			await expect(panel).toHaveCSS('backdrop-filter', 'none');
+			await expect(panel).toHaveCSS('background-color', /^rgb\(/);
+		}
 	}
 });
 

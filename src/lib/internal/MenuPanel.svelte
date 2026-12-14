@@ -1,4 +1,5 @@
 <script lang="ts">
+	import './card.css';
 	import './spin.css';
 	import {
 		viewportBounds,
@@ -768,7 +769,6 @@
 	max-width: min(var(--menu-max-width, 100dvw), var(--viewport-width, calc(100dvw - 16px)))
 	overflow: hidden
 	background: var(--menu-background-color)
-	backdrop-filter: var(--menu-backdrop-filter, var(--blur-filter))
 	box-shadow: var(--menu-box-shadow)
 	opacity: 0
 

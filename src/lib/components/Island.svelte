@@ -1,4 +1,6 @@
 <script lang="ts">
+	import '../internal/card.css';
+	import '../internal/nav-size.css';
 	import { getLocale } from '../internal/locale.ts';
 	import AngleRight from '../icons/angle-right.svelte';
 	import AngleLeft from '../icons/angle-left.svelte';

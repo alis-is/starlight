@@ -1,4 +1,5 @@
 <script lang="ts">
+	import './input.css';
 	import type { Snippet } from 'svelte';
 	import Popover from '../components/Popover.svelte';
 	import FieldMessage from './FieldMessage.svelte';

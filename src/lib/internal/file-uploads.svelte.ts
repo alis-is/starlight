@@ -1,4 +1,4 @@
-import { SvelteMap, SvelteSet } from 'svelte/reactivity';
+import { SvelteMap } from 'svelte/reactivity';
 
 export type FileUploadHandler = (
 	file: File,
@@ -16,9 +16,12 @@ export class FileUploads {
 	uploads = new SvelteMap<number, Upload>();
 
 	sync(rows: { uid: number; it: File }[], upload: FileUploadHandler | undefined) {
-		const ids = new SvelteSet(upload ? rows.map((row) => row.uid) : []);
-		for (const id of this.uploads.keys()) {
-			if (!ids.has(id)) this.remove(id);
+		if (this.uploads.size) {
+			// eslint-disable-next-line svelte/prefer-svelte-reactivity -- Only consulted during this sync.
+			const ids = upload && new Set(rows.map((row) => row.uid));
+			for (const id of this.uploads.keys()) {
+				if (!ids?.has(id)) this.remove(id);
+			}
 		}
 		if (!upload) return;
 		for (const { uid, it } of rows) {

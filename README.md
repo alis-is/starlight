@@ -33,7 +33,10 @@ pnpm add @xterm/xterm @xterm/addon-fit
 ```
 
 Choose one stylesheet. `core.sass` includes the themes and shared component
-styles. The original `style.sass` also provides spacing utilities such as
+styles. Components load their own card and text input layouts. For custom
+markup that uses only the classes, import `@alis-is/starlight/internal/card.css`
+for `.sl-card` or `@alis-is/starlight/internal/input.css` for `.sl-control.sl-input`.
+The original `style.sass` also provides spacing utilities such as
 `.margin-bottom`, `.pa-2` and `.opacity-0`. Components inherit your app’s font.
 The playground uses a local copy of Geist and ships separately.
 
@@ -518,7 +521,9 @@ even when the list is filtered.
 ## Theming
 
 Shared CSS custom properties live in `core.sass` and the theme files. Component
-styles provide local defaults for specialized options. Override properties such as
+styles provide local defaults for specialized options. Navigation sizing and
+the palette defaults for checkboxes, switches, sliders, progress bars and
+tooltips load with the components that use them. Override properties such as
 `--button-background-color`, `--data-grid-header-background-color` and
 `--list-item-border` to restyle components.
 

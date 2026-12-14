@@ -106,9 +106,28 @@ test('Form resumes native submission with the named button and its action overri
 	await expect(page).toHaveURL(/\/examples\?example=FormField&preview=1$/);
 });
 
+test('Form reads the form once when revalidating an edited field', async ({ page }) => {
+	await visit(page, preview('Form'));
+	const form = page.getByRole('form', { name: 'Create workspace' });
+	const email = form.getByRole('textbox', { name: 'Email address', exact: true });
+	await email.focus();
+	await email.blur();
+	await expect(email).toHaveAttribute('aria-invalid', 'true');
+	await form.evaluate((node) => {
+		let snapshots = 0;
+		node.addEventListener('formdata', () => {
+			node.dataset.snapshots = String(++snapshots);
+		});
+	});
+	await email.fill('hello@example.com');
+	await expect(email).not.toHaveAttribute('aria-invalid', 'true');
+	await expect(form).toHaveAttribute('data-snapshots', '1');
+});
+
 test('Form cancels submission when a field changes during validation', async ({ page }) => {
 	await visit(page, preview('Form'));
-	await page.clock.install();
+	await page.clock.install({ time: new Date('2026-01-01T12:00:00Z') });
+	await page.clock.pauseAt(new Date('2026-01-01T12:01:00Z'));
 	const address = page.getByRole('textbox', { name: 'Workspace address' });
 	const submit = page.getByRole('button', { name: 'Create workspace' });
 	const result = page.getByLabel('Workspace result');
