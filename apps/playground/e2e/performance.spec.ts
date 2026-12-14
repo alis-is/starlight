@@ -183,12 +183,12 @@ test('scrolling a remote directory reuses overlapping options and keeps the acti
 			await new Promise(requestAnimationFrame);
 			await new Promise(requestAnimationFrame);
 		};
-		// WebKit can deliver the first large scroll after the next two animation frames.
-		// Measure overlap only once the destination window has actually mounted.
-		await scroll(step * 1000);
-		for (let frame = 0; frame < 20 && !node.querySelector('[aria-posinset="1000"]'); frame++)
-			await new Promise(requestAnimationFrame);
-		if (!node.querySelector('[aria-posinset="1000"]')) throw new Error('Directory did not scroll');
+		// WebKit can reset the initial jump while scrolling the active option into view.
+		const deadline = performance.now() + 5000;
+		do {
+			await scroll(step * 1000);
+			if (performance.now() > deadline) throw new Error('Directory did not scroll');
+		} while (!node.querySelector('[aria-posinset="1000"]'));
 		let rows = items();
 		let maxMounted = rows.length;
 		let maxAdded = 0;

@@ -39,6 +39,13 @@ test.describe('component previews', () => {
 		test(name, async ({ page }) => {
 			const component = await preview(page, name);
 			await expect(component).toBeVisible();
+			// Geist Latin omits Arabic and some Slovak glyphs. Pin their fallback across Linux hosts.
+			if (['TimePicker', 'BookingDates', 'LocaleProvider'].includes(name)) {
+				await page.addStyleTag({
+					content: 'body { font-family: Geist, "DejaVu Sans", sans-serif }'
+				});
+				await page.evaluate(() => document.fonts.ready);
+			}
 			for (const theme of ['dark', 'light', 'black', 'candy']) {
 				await page.evaluate((theme) => (document.documentElement.className = theme), theme);
 				await expect(component).toHaveScreenshot(theme + '-' + name + '.png', {
